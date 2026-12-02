@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-a6DDZxsCBO8ZKksf09Cu8N40in+FceRlLJVWDT08uy4='; style-src 'sha256-Cs/GNzFvc34aAUNsO3LFZuaTn/MibICT0h36F1WG61A='; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co; media-src 'self' blob:; form-action 'none'; base-uri 'none'; object-src 'none'; require-trusted-types-for 'script'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borrower Portal</title>
+<style>
+:root{--ink:#12263a;--ink-2:#46596b;--paper:#f5f7f9;--surface:#fff;--line:#d9e0e6;--brand:#0b6b66;--brand-d:#08514d;--warn:#a4500a;--danger:#b3261e;--ok:#17703a;--r:6px;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 var(--font);color:var(--ink);background:var(--paper);min-height:100vh;display:flex;flex-direction:column}
+.money,td.num,th.num{font-variant-numeric:tabular-nums}
+header.top{background:var(--ink);color:#fff;display:flex;align-items:center;gap:16px;padding:12px 24px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.logo svg{width:28px;height:28px}
+.top .sp{flex:1}
+.top a,.top button.link{color:#cfe3e1;font-size:14px;background:none;border:0;cursor:pointer;text-decoration:underline;padding:0;font-family:inherit}
+nav.tabs{display:flex;gap:4px;padding:0 24px;background:var(--surface);border-bottom:1px solid var(--line);overflow-x:auto}
+nav.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;font:inherit;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-current=page]{color:var(--brand);border-color:var(--brand);font-weight:600}
+main{flex:1;width:100%;max-width:980px;margin:0 auto;padding:24px}
+footer{padding:16px 24px;text-align:center;color:var(--ink-2);font-size:13px;border-top:1px solid var(--line)}
+h1{font-size:24px;margin:0 0 16px}h2{font-size:18px;margin:24px 0 10px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:16px}
+.hero{display:grid;grid-template-columns:2fr 1fr 1fr;gap:16px;margin-bottom:16px}
+.hero .panel{margin:0}
+.hero .big{font-size:34px;font-weight:700;line-height:1.1;margin-top:4px}
+.lbl{color:var(--ink-2);font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:14px}
+input,select{width:100%;padding:10px 12px;border:1px solid #9fb0bd;border-radius:var(--r);font:inherit;background:#fff;color:var(--ink)}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #7cc4be;outline-offset:1px}
+.btn{background:var(--brand);color:#fff;border:0;border-radius:var(--r);padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--brand-d)}.btn.sec{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.err{color:var(--danger);font-size:13px;margin-top:4px;min-height:1em}
+.note{background:#eaf4f3;border-left:4px solid var(--brand);padding:10px 14px;border-radius:0 var(--r) var(--r) 0;font-size:14px}
+.note.bad{background:#fbeceb;border-color:var(--danger)}.note.warn{background:#fcf1e6;border-color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+th.num,td.num{text-align:right}
+th{color:var(--ink-2);font-weight:600;background:#f0f4f7}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600;background:#e3eaf0}
+.badge.ACTIVE,.badge.DISBURSED,.badge.APPROVED,.badge.CLOSED{background:#dff1e6;color:var(--ok)}
+.badge.OVERDUE,.badge.REJECTED{background:#fbe1df;color:var(--danger)}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.steps span{padding:4px 10px;border:1px solid var(--line);border-radius:99px;font-size:12px;color:var(--ink-2)}
+.steps span.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.steps span.done{border-color:var(--brand);color:var(--brand)}
+dialog{border:0;border-radius:var(--r);padding:24px;width:min(440px,94vw);box-shadow:0 12px 40px rgba(18,38,58,.3)}
+dialog::backdrop{background:rgba(18,38,58,.5)}
+.login{max-width:400px;margin:48px auto}
+.calc td:last-child,.calc th:last-child{text-align:right}
+@media(max-width:700px){.hero,.grid2{grid-template-columns:1fr}main{padding:16px}}
+@media print{header.top,nav.tabs,footer,.noprint{display:none!important}body{background:#fff}.panel{border:0;padding:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+html{-webkit-text-size-adjust:100%}
+body{overflow-x:hidden}
+input,select{font-size:16px;min-width:0;max-width:100%}
+.panel{overflow-x:visible}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.big{overflow-wrap:anywhere}
+.hero .big{font-size:clamp(22px,7vw,34px)}
+nav.tabs{flex-wrap:wrap;overflow:visible;padding:0 12px}
+nav.tabs button{padding:10px 12px}
+.userbar{padding:8px 16px}
+dialog{max-height:90vh;overflow:auto}
+.btn.flagged{opacity:.6}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+@media(max-width:720px){
+header.top,.userbar,footer{padding-left:16px;padding-right:16px}
+main{padding:16px 12px}.panel{padding:16px}
+table,tbody,tr,td{display:block;width:100%}
+thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+tr{border:1px solid var(--line);border-radius:var(--r);margin-bottom:12px;padding:2px 0}
+td{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:right!important;border-bottom:1px solid var(--line);padding:8px 12px}
+td:last-child{border-bottom:0}
+td::before{content:attr(data-label);font-weight:600;color:var(--ink-2);text-align:left;flex:0 0 38%}
+td:empty{display:none}
+}
+
+.cam{width:100%;max-height:50vh;background:#000;border-radius:var(--r);display:block;margin-bottom:8px}
+.thumb{display:block;width:100%;max-height:40vh;object-fit:contain;border-radius:var(--r);border:1px solid var(--line);margin-bottom:8px}
+.h-sm{font-size:20px;margin:0 0 12px}
+.fs22,.hero .big.fs22{font-size:22px}
+.mt0{margin-top:0}
+.sub{font-weight:400;font-size:14px;color:#cfe3e1}
+.badge.VERIFIED{background:#dff1e6;color:var(--ok)}
+.badge.FLAGGED{background:#fcf1e6;color:var(--warn)}
+.upper{text-transform:uppercase}
+.m0{margin:0}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0b6b66"/><path d="M9 8v16M9 16l9-8M9 16l9 8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="brand">Kopa Weekly</span></div>
+  <span class="sp"></span>
+  <span id="who"></span>
+  <button class="link" id="pwchange" hidden>Change password</button>
+  <button class="link" id="logout" hidden>Log out</button>
+</header>
+<nav class="tabs" id="tabs" hidden aria-label="Borrower sections"></nav>
+<main id="main"></main>
+<footer>All amounts in KES. Weekly Micro Loan: KES 10,000 - 100,000, 20% flat, repay in 7 days.</footer>
+<dialog id="dlg"></dialog>
+<dialog id="cam"></dialog>
+
+<script src="config.js"></script>
+<script>
+(() => {
+"use strict";
+if (window.top !== window.self) { document.body.replaceChildren(h("main", null, h("p", null, "This page cannot be shown inside another page. This protects you from clickjacking."), h("a", { href: window.location.href, target: "_blank", rel: "noopener" }, "Open in a new tab"))); return; }
+/* Session: in production the server sets an HttpOnly, Secure, SameSite=Strict cookie on POST /api/v1/auth/login
+   and every request uses credentials:"include". Tokens are never placed in localStorage.
+   For this demo the session object (no secret) is kept in sessionStorage. */
+const CFG = window.KOPA || {}, SB_URL = CFG.SUPABASE_URL, SB_KEY = CFG.SUPABASE_ANON_KEY;
+const APP = String(CFG.APP_NAME || "Kopa Weekly").slice(0, 40);   /* the client's system name, set in config.js */
+/* Supabase backend. Tokens live in memory ONLY (never localStorage, sessionStorage or readable cookies), so a reload signs the user out.
+   Every permission below is a convenience; the database enforces roles, MFA (aal2), maker-checker and row access. */
+let tokens = null, refreshT = null;
+const fail = (m, code) => Object.assign(new Error(m), { code });
+async function http(path, o) {
+  o = o || {};
+  if (!SB_URL || !SB_KEY || /YOUR-/.test(SB_URL)) throw fail("The app is not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY in config.js.");
+  let r;
+  try {
+    r = await fetch(SB_URL + path, { method: o.method || "GET", cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer",
+      headers: Object.assign({ apikey: SB_KEY }, o.anon || !tokens ? {} : { Authorization: "Bearer " + tokens.access_token }, o.raw ? {} : { "Content-Type": "application/json" }, o.headers),
+      body: o.raw ? o.body : o.body === undefined ? undefined : JSON.stringify(o.body) });
+  } catch (e) { throw fail("Cannot reach the server. Check your connection."); }
+  const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) { /* non-JSON body */ }
+  if (!r.ok) throw fail((j && (j.msg || j.message || j.error_description || j.error)) || "Request failed (" + r.status + ").", r.status);
+  return j;
+}
+function setTokens(t) {
+  tokens = t; clearTimeout(refreshT);
+  if (t) refreshT = setTimeout(async () => {
+    try { setTokens(await http("/auth/v1/token?grant_type=refresh_token", { method: "POST", anon: true, body: { refresh_token: t.refresh_token } })); }
+    catch (e) { setTokens(null); location.reload(); }
+  }, Math.max((t.expires_in || 3600) - 60, 30) * 1000);
+}
+const rows = q => http("/rest/v1/" + q);
+async function rpc(name, args) { const r = await http("/rest/v1/rpc/" + name, { method: "POST", body: args || {} }); if (r && r.ok === false) throw fail(r.message || "Not allowed.", r.code); return r; }
+async function fn(name, body) { const r = await http("/functions/v1/" + name, { method: "POST", body }); if (r && r.ok === false) throw fail(r.message || "Not allowed."); return r; }
+function dataToBlob(u) { const b = atob(u.split(",")[1]), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: "image/jpeg" }); }
+async function uploadImage(dataUrl) {
+  const path = session.get().userId + "/" + crypto.randomUUID() + ".jpg";
+  await http("/storage/v1/object/kyc/" + path, { method: "POST", raw: true, headers: { "Content-Type": "image/jpeg", "x-upsert": "false" }, body: dataToBlob(dataUrl) });
+  return path;
+}
+async function signOut() { try { if (tokens) await http("/auth/v1/logout", { method: "POST" }); } catch (e) { /* already expired */ } setTokens(null); }
+const mfa = { factorId: null, role: null };
+/* Password step, then TOTP. First login enrolls an authenticator app; later logins just ask for the code. */
+async function passwordStep(email, password) {
+  let t;
+  try { t = await http("/auth/v1/token?grant_type=password", { method: "POST", anon: true, body: { email: email.toLowerCase(), password } }); }
+  catch (e) { throw fail(e.code === 400 || e.code === 401 ? "Email or password is incorrect." : e.message); }
+  setTokens(t);
+  const f = ((t.user && t.user.factors) || []).find(x => x.factor_type === "totp" && x.status === "verified");
+  if (f) { mfa.factorId = f.id; return { mfaRequired: true }; }
+  const e = await http("/auth/v1/factors", { method: "POST", body: { factor_type: "totp", friendly_name: APP + " " + new Date().toISOString() } });
+  mfa.factorId = e.id; return { mfaRequired: true, enroll: e.totp };
+}
+async function totpStep(code) {
+  if (!mfa.factorId) throw fail("Sign in again.");
+  try {
+    const c = await http("/auth/v1/factors/" + mfa.factorId + "/challenge", { method: "POST", body: {} });
+    const t = await http("/auth/v1/factors/" + mfa.factorId + "/verify", { method: "POST", body: { challenge_id: c.id, code } });
+    setTokens(t); mfa.factorId = null; return t.user;
+  } catch (e) { throw fail("That code is incorrect or expired."); }
+}
+/* Supabase returns the QR as an unescaped SVG data URL, which many mobile browsers refuse to draw. Re-encode it properly. */
+const qrSrc = q => { const body = String(q || "").slice(String(q || "").indexOf(",") + 1); return "data:image/svg+xml;charset=utf-8," + (body.charAt(0) === "<" ? encodeURIComponent(body) : body); };
+const ms = t => (t ? new Date(t).getTime() : null);
+const mapLoan = (r, pays) => ({ id: r.ref, borrowerId: r.borrower_id, principalCents: r.principal_cents, interestCents: r.interest_cents, feeCents: r.fee_cents, penaltyCents: r.penalty_cents,
+  totalRepayCents: r.total_cents, paid: { penaltyCents: r.paid_penalty_cents, feeCents: r.paid_fee_cents, interestCents: r.paid_interest_cents, principalCents: r.paid_principal_cents },
+  overpaymentCreditCents: r.overpayment_credit_cents, status: r.status, appraisal: r.appraisal, createdBy: r.created_by, appraisedBy: r.appraised_by, approvedBy: r.approved_by,
+  disbursementRef: r.disbursement_ref, disbursedAt: ms(r.disbursed_at), dueAt: ms(r.due_at), installmentNumber: r.installment_number, payments: pays || [] });
+const mapPay = p => ({ ref: p.mpesa_ref, amountCents: p.amount_cents, at: ms(p.created_at), confirmedBy: p.confirmed_by,
+  alloc: { penaltyCents: p.alloc_penalty_cents, feeCents: p.alloc_fee_cents, interestCents: p.alloc_interest_cents, principalCents: p.alloc_principal_cents, overpaymentCreditCents: p.alloc_credit_cents } });
+const groupPays = pay => { const g = {}; pay.forEach(p => (g[p.loan_id] = g[p.loan_id] || []).push(mapPay(p))); return g; };
+const PRODUCT = { name: "Weekly Micro Loan", minCents: 1000000, maxCents: 10000000, ratePct: 20, tenureDays: 7 };
+const WATERFALL = ["penaltyCents", "feeCents", "interestCents", "principalCents"];
+const STATES = ["DRAFT", "SUBMITTED", "UNDER_REVIEW", "APPROVED", "DISBURSED", "ACTIVE", "OVERDUE", "CLOSED"];
+const DAY = 86400000;
+
+let loans = [];
+function calc(principalCents, ratePct) {
+  const interestCents = Math.round((principalCents * ratePct) / 100);
+  return { principalCents, interestCents, totalRepayCents: principalCents + interestCents };
+}
+function toCents(s) {
+  const t = String(s).trim().replace(/,/g, "");
+  if (!/^\d+(\.\d{1,2})?$/.test(t)) return null;
+  const [w, f = ""] = t.split(".");
+  return Number(w) * 100 + Number((f + "00").slice(0, 2));
+}
+function kes(c) {
+  const neg = c < 0, a = Math.abs(c);
+  return (neg ? "-" : "") + "KES " + Math.floor(a / 100).toLocaleString("en-KE") + "." + String(a % 100).padStart(2, "0");
+}
+const fmtDate = t => t ? new Date(t).toLocaleDateString("en-KE", { day: "2-digit", month: "short", year: "numeric" }) : "-";
+const owed = l => l.penaltyCents + l.feeCents + l.interestCents + l.principalCents;
+const paidTotal = l => WATERFALL.reduce((s, k) => s + l.paid[k], 0);
+const balance = l => owed(l) - paidTotal(l);
+function arrearsDays(l) {
+  if (!l.dueAt || balance(l) <= 0 || Date.now() <= l.dueAt) return 0;
+  return Math.ceil((Date.now() - l.dueAt) / DAY);
+}
+function refresh(l) {
+  if (balance(l) <= 0 && l.disbursedAt) l.status = "CLOSED";
+  else if (["ACTIVE", "OVERDUE"].includes(l.status)) l.status = arrearsDays(l) > 0 ? "OVERDUE" : "ACTIVE";
+  return l;
+}
+function allocate(l, amountCents) {
+  let rest = amountCents;
+  const alloc = { penaltyCents: 0, feeCents: 0, interestCents: 0, principalCents: 0, overpaymentCreditCents: 0 };
+  for (const k of WATERFALL) {
+    const due = l[k] - l.paid[k], take = Math.min(due, rest);
+    alloc[k] = take; l.paid[k] += take; rest -= take;
+  }
+  alloc.overpaymentCreditCents = rest;
+  l.overpaymentCreditCents += rest;
+  return alloc;
+}
+
+const session = (() => { let s = null; return { get: () => s, set: v => { s = v; }, clear: () => { s = null; } }; })();
+const api = {
+  async login(email, password) { return passwordStep(email, password); },
+  async verifyOtp(code) {
+    const u = await totpStep(code), md = u.user_metadata || {};
+    try { await rpc("claim_borrower", { p_name: md.full_name || "", p_phone: md.phone || "", p_email: u.email, p_nid: md.national_id || "" }); }
+    catch (er) { await signOut(); throw er; }
+    return { userId: u.id, name: md.full_name || u.email, role: "BORROWER", email: u.email };
+  },
+  async register(p) {
+    try { await http("/auth/v1/signup?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { method: "POST", anon: true, body: { email: p.email, password: p.password, data: { full_name: p.name, phone: p.phone, national_id: p.nationalId } } }); }
+    catch (er) { throw fail(er.message || "Could not create the account."); }
+    return { ok: true };
+  }
+};
+async function sync() {
+  const [ls, pay, pr] = await Promise.all([rows("loans_v?select=*&order=created_at.desc"), rows("payments?select=*&order=created_at"), rows("products?select=*&active=eq.true")]);
+  if (pr[0]) Object.assign(PRODUCT, { name: pr[0].name, minCents: pr[0].min_cents, maxCents: pr[0].max_cents, ratePct: pr[0].rate_pct, tenureDays: pr[0].tenure_days });
+  const g = groupPays(pay); loans = ls.map(r => mapLoan(r, g[r.id]));
+}
+async function reload(v) { try { await sync(); } catch (er) { /* keep the cached view */ } go(v); }
+function faceHash(dataUrl) {
+  return new Promise(res => {
+    const im = new Image();
+    im.onload = () => {
+      const d = grab(im, 9, 8).getContext("2d").getImageData(0, 0, 9, 8).data, g = i => d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11; let bits = "";
+      for (let r = 0; r < 8; r++) for (let q = 0; q < 8; q++) bits += g(r * 9 + q) > g(r * 9 + q + 1) ? "1" : "0";
+      res(bits);
+    };
+    im.onerror = () => res("");
+    im.src = dataUrl;
+  });
+}
+
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [n, v] of Object.entries(attrs || {})) {
+    if (n === "class") e.className = v;
+    else if (n.startsWith("on")) e.addEventListener(n.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(n, v);
+  }
+  for (const k of kids.flat(Infinity)) if (k != null) e.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return e;
+}
+function field(id, label, attrs) {
+  return [h("label", { for: id }, label), h("input", Object.assign({ id, name: id }, attrs)), h("div", { class: "err", id: id + "-err", role: "alert" })];
+}
+const setErr = (id, msg) => { document.getElementById(id + "-err").textContent = msg || ""; return !msg; };
+const money = c => h("span", { class: "money" }, kes(c));
+const badge = s => h("span", { class: "badge " + s }, s);
+function tbl(heads, rows, numCols) {
+  const nc = new Set(numCols || []);
+  return h("table", null, h("thead", null, h("tr", null, heads.map((x, i) => h("th", { class: nc.has(i) ? "num" : "", scope: "col" }, x)))),
+    h("tbody", null, rows.map(r => h("tr", null, r.map((c, i) => h("td", { class: nc.has(i) ? "num" : "", "data-label": heads[i] }, c))))));
+}
+
+const $ = id => document.getElementById(id);
+const main = $("main");
+let view = "dashboard", openId = null;
+
+const numFmt = c => Math.floor(c / 100).toLocaleString("en-US") + (c % 100 ? "." + String(c % 100).padStart(2, "0") : "");
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (!t.matches || !t.matches("[data-money]")) return;
+  const digitsBefore = t.value.slice(0, t.selectionStart).replace(/[^\d.]/g, "").length;
+  const raw = t.value.replace(/[^\d.]/g, ""), i = raw.indexOf(".");
+  let ip = (i < 0 ? raw : raw.slice(0, i)).replace(/^0+(?=\d)/, "").slice(0, 9);
+  const fp = i < 0 ? null : raw.slice(i + 1).replace(/\./g, "").slice(0, 2);
+  if (!ip && fp !== null) ip = "0";
+  const out = ip.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (fp !== null ? "." + fp : "");
+  t.value = out;
+  let seen = 0, pos = 0;
+  while (pos < out.length && seen < digitsBefore) { if (/[\d.]/.test(out[pos])) seen++; pos++; }
+  t.setSelectionRange(pos, pos);
+});
+function notice(title, msg) {
+  const d = document.getElementById("dlg");
+  d.replaceChildren(h("h1", { class: "h-sm" }, title), h("div", { class: "note bad", role: "alert" }, msg),
+    h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: () => d.close() }, "Close")));
+  if (!d.open) d.showModal();
+}
+
+
+function myLoans() {
+  return loans.map(refresh);   /* row level security already limits this to the signed-in borrower */
+}
+function activeLoan() {
+  return myLoans().find(l => ["ACTIVE", "OVERDUE", "DISBURSED"].includes(l.status));
+}
+function canOpen(id) {
+  const l = loans.find(x => x.id === id);
+  return l ? { loan: refresh(l) } : { denied: true };   /* same answer for "not yours" and "does not exist": no ID enumeration */
+}
+
+const IDLE_MS = 600000;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const grab = (v, w, hh) => { const c = document.createElement("canvas"); c.width = w; c.height = hh; c.getContext("2d", { willReadFrequently: true }).drawImage(v, 0, 0, w, hh); return c; };
+const pixels = v => grab(v, 32, 32).getContext("2d").getImageData(0, 0, 32, 32).data;
+function diff(a, b) { let s = 0; for (let i = 0; i < a.length; i += 4) s += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); return s / (a.length / 4) / 3; }
+const MOVES = ["Turn your head slowly to the left", "Turn your head slowly to the right", "Look up, then look down", "Move closer to the camera, then back"];
+/* Camera-only capture: no gallery upload. The motion check below is a client-side screen against still photos.
+   The server must run its own liveness and face-match checks on the frames and the nonce. */
+function captureMedia(kind) {
+  const live = kind === "selfie";
+  return new Promise(resolve => {
+    const d = $("cam"); let stream = null, done = false;
+    const video = h("video", { class: "cam", autoplay: "", playsinline: "" }); video.muted = true;
+    const msg = h("p", { class: "lbl", role: "status" }, live ? "Allow camera access, then follow the on-screen prompts." : "Allow camera access, then frame the front of your National ID.");
+    const err = h("div", { class: "err", role: "alert" });
+    const go = h("button", { class: "btn", type: "button", disabled: "" }, live ? "Start liveness check" : "Capture photo");
+    const stop = h("button", { class: "btn sec", type: "button" }, "Cancel");
+    const finish = r => { if (done) return; done = true; if (stream) stream.getTracks().forEach(t => t.stop()); video.srcObject = null; if (d.open) d.close(); resolve(r); };
+    stop.addEventListener("click", () => finish(null));
+    d.addEventListener("close", () => finish(null), { once: true });
+    d.replaceChildren(h("h1", { class: "h-sm" }, live ? "Selfie with liveness check" : "Capture National ID"), video, msg, err, h("div", { class: "row" }, go, stop));
+    d.showModal();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { err.textContent = "This browser cannot use the camera here. Open the page over HTTPS. Gallery uploads are not accepted."; return; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: live ? "user" : "environment" }, audio: false })
+      .then(s => { if (done) { s.getTracks().forEach(t => t.stop()); return; } stream = s; video.srcObject = s; go.disabled = false; })
+      .catch(() => { err.textContent = "The camera is blocked or unavailable. Allow camera access and try again. Gallery uploads are not accepted."; });
+    go.addEventListener("click", async () => {
+      err.textContent = ""; go.disabled = true;
+      const nonce = crypto.randomUUID(), full = () => grab(video, video.videoWidth || 640, video.videoHeight || 480).toDataURL("image/jpeg", 0.85);
+      if (!live) return finish({ dataUrl: full(), nonce });
+      const picks = MOVES.slice().sort(() => crypto.getRandomValues(new Uint8Array(1))[0] - 128).slice(0, 2);
+      const base = pixels(video); let motion = 0;
+      for (const p of picks) { msg.textContent = p; for (let i = 0; i < 10; i++) { await wait(250); motion = Math.max(motion, diff(base, pixels(video))); } }
+      msg.textContent = "Look straight at the camera and hold still."; await wait(1200);
+      const dataUrl = full();
+      if (motion < 8) { err.textContent = "No natural movement was detected. A printed photo or a screen cannot pass. Try again in good light."; msg.textContent = "Follow the on-screen prompts."; go.disabled = false; return; }
+      finish({ dataUrl, nonce, challenges: picks, motion: Math.round(motion) });
+    });
+  });
+}
+function capField(cap, key, id, label, kind) {
+  const btn = h("button", { class: "btn sec", type: "button", id }, "Capture with camera");
+  btn.addEventListener("click", async () => { const r = await captureMedia(kind); if (r) { cap[key] = r; btn.textContent = "Captured. Retake"; setErr(id, ""); } });
+  return [h("label", { for: id }, label), btn, h("div", { class: "err", id: id + "-err", role: "alert" })];
+}
+const throttle = { n: 0, until: 0 };
+const lockMsg = () => Date.now() < throttle.until ? "Too many failed attempts. Try again in " + Math.ceil((throttle.until - Date.now()) / 60000) + " minute(s)." : "";
+function failed() { if (++throttle.n >= 5) { throttle.until = Date.now() + 900000; throttle.n = 0; } }
+let idleT = null;
+function armIdle() {
+  clearTimeout(idleT);
+  if (!session.get()) return;
+  idleT = setTimeout(() => { session.clear(); signOut(); loginView("You were signed out after inactivity."); }, IDLE_MS);
+}
+["click", "keydown", "touchstart", "pointerdown"].forEach(ev => document.addEventListener(ev, armIdle, { passive: true }));
+function renderShell() {
+  armIdle();
+  const s = session.get();
+  $("tabs").hidden = $("logout").hidden = $("pwchange").hidden = !s;
+  $("who").textContent = s ? "Signed in: " + s.name : "";
+  $("tabs").replaceChildren();
+  if (!s) return;
+  [["dashboard", "Dashboard"], ["calculator", "Loan Calculator"], ["apply", "Apply for Loan"], ["loans", "My Loans"]].forEach(([k, t]) =>
+    $("tabs").append(h("button", { type: "button", "aria-current": view === k || (k === "loans" && view === "loan") ? "page" : null, onclick: () => reload(k) }, t)));
+}
+function go(v, id) { view = v; openId = id || null; renderShell(); main.replaceChildren(); ({ dashboard, calculator, apply, loans: loanList, loan: loanDetail })[v](); window.scrollTo(0, 0); }
+
+function otpView(info) {
+  const enr = info && info.enroll;
+  const f = h("form", { class: "panel login", novalidate: "" }, h("h1", null, "Two-factor verification"),
+    enr ? h("div", { class: "note" }, "First sign-in: scan this QR code with an authenticator app (Google Authenticator, Microsoft Authenticator or Authy), then type the 6-digit code it shows. You only do this once.") : h("div", { class: "note" }, "Enter the 6-digit code from your authenticator app."),
+    enr ? h("img", { class: "thumb", alt: "Authenticator QR code", src: qrSrc(enr.qr_code) }) : null,
+    enr && enr.uri ? h("p", null, h("a", { href: enr.uri }, "On this phone? Tap here to open your authenticator app")) : null,
+    enr ? h("p", { class: "lbl money" }, "Manual key: " + enr.secret) : null,
+    ...field("otp", "Verification code", { inputmode: "numeric", maxlength: "6", autocomplete: "one-time-code" }),
+    h("div", { class: "row" }, h("button", { class: "btn", type: "submit" }, "Verify and continue"), h("button", { class: "btn sec", type: "button", onclick: () => { signOut(); loginView(); } }, "Back")));
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    const c = $("otp").value.trim();
+    if (!setErr("otp", /^\d{6}$/.test(c) ? "" : "Enter the 6-digit code.")) return;
+    try { session.set(await api.verifyOtp(c)); await sync(); go("dashboard"); } catch (er) { setErr("otp", er.message); }
+  });
+  main.replaceChildren(f); $("otp").focus();
+}
+
+function loginView(msg) {
+  renderShell();
+  const f = h("form", { class: "panel login", novalidate: "" },
+    h("h1", null, "Borrower login"),
+    msg ? h("div", { class: "note", role: "status" }, msg) : null,
+    ...field("identifier", "Email", { type: "email", autocomplete: "username" }),
+    ...field("password", "Password", { type: "password", autocomplete: "current-password" }),
+    h("div", { class: "row" }, h("button", { class: "btn", type: "submit" }, "Log in"), h("button", { class: "btn sec", type: "button", onclick: registerView }, "Create account")),
+    h("p", null, h("button", { class: "link", type: "button", onclick: recoveryView }, "Forgot password?")), h("p", { class: "lbl" }, "After your password you will confirm with your authenticator app."));
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    const id = $("identifier").value.trim(), pw = $("password").value;
+    const a = setErr("identifier", /^\S+@\S+\.\S+$/.test(id) ? "" : "Enter the email you registered with."), c = setErr("password", pw ? "" : "Enter your password.");
+    if (!a || !c) return;
+    const lm = lockMsg(); if (lm) return setErr("password", lm);
+    try { const r = await api.login(id, pw); throttle.n = 0; otpView(r); } catch (er) { failed(); setErr("password", er.message); }
+  });
+  main.replaceChildren(f);
+}
+
+function registerView() {
+  const f = h("form", { class: "panel login", novalidate: "" }, h("h1", null, "Create your account"),
+    ...field("reg-name", "Full name", { autocomplete: "name" }),
+    ...field("reg-phone", "Phone number (M-Pesa)", { inputmode: "tel", autocomplete: "tel" }),
+    ...field("reg-email", "Email", { type: "email", autocomplete: "email" }),
+    ...field("reg-nid", "National ID number", { inputmode: "numeric" }),
+    ...field("reg-pw", "Password (6+ characters, letters and digits)", { type: "password", autocomplete: "new-password" }),
+    ...field("reg-pw2", "Confirm password", { type: "password", autocomplete: "new-password" }),
+    h("div", { class: "row" }, h("button", { class: "btn", type: "submit" }, "Create account"), h("button", { class: "btn sec", type: "button", onclick: () => loginView() }, "Back to login")));
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    const v = { name: $("reg-name").value.trim(), phone: $("reg-phone").value.replace(/\s/g, ""), email: $("reg-email").value.trim().toLowerCase(), nationalId: $("reg-nid").value.trim() }, pw = $("reg-pw").value;
+    const ok = [
+      setErr("reg-name", v.name.length >= 3 ? "" : "Enter your full name."),
+      setErr("reg-phone", /^(07|01)\d{8}$/.test(v.phone) ? "" : "Enter a valid Kenyan phone number, for example 0712345678."),
+      setErr("reg-email", /^\S+@\S+\.\S+$/.test(v.email) ? "" : "Enter a valid email address."),
+      setErr("reg-nid", /^\d{7,8}$/.test(v.nationalId) ? "" : "National ID must be 7 or 8 digits."),
+      setErr("reg-pw", pw.length >= 6 && /[A-Za-z]/.test(pw) && /\d/.test(pw) ? "" : "Use at least 6 characters with letters and digits."),
+      setErr("reg-pw2", $("reg-pw2").value === pw ? "" : "Passwords do not match.")
+    ].every(Boolean);
+    if (!ok) return;
+    try { await api.register(Object.assign(v, { password: pw })); loginView("Account created. Open the confirmation email we sent, then log in."); }
+    catch (er) { setErr(er.field || "reg-pw2", er.message); }
+  });
+  main.replaceChildren(f); $("reg-name").focus();
+}
+
+function dashboard() {
+  const l = activeLoan(), s = session.get();
+  main.append(h("h1", null, "Hello, " + s.name.split(" ")[0]));
+  if (!l) {
+    main.append(h("div", { class: "panel" }, h("p", null, "You have no active loan. Borrow KES 10,000 - 100,000 and repay in 7 days."), h("button", { class: "btn", type: "button", onclick: () => go("apply") }, "Apply for a loan")));
+    return;
+  }
+  const arr = arrearsDays(l);
+  main.append(h("div", { class: "hero" },
+    h("div", { class: "panel" }, h("div", { class: "lbl" }, "My balance"), h("div", { class: "big money" }, kes(balance(l))), badge(l.status)),
+    h("div", { class: "panel" }, h("div", { class: "lbl" }, "Due date"), h("div", { class: "big fs22" }, fmtDate(l.dueAt)), h("div", { class: "lbl" }, "Installment " + l.installmentNumber)),
+    h("div", { class: "panel" }, h("div", { class: "lbl" }, "Total to repay"), h("div", { class: "big money fs22" }, kes(owed(l))))));
+  if (arr > 0) main.append(h("div", { class: "note bad" }, "Your loan is " + arr + " day(s) in arrears. Repay now to avoid penalties."));
+  main.append(h("div", { class: "row" },
+    h("button", { class: "btn", type: "button", onclick: () => repayDialog(l) }, "Repay with M-Pesa"),
+    h("button", { class: "btn sec", type: "button", onclick: () => go("loan", l.id) }, "View ledger")),
+    h("h2", null, "SMS reminders"),
+    h("p", { class: "lbl" }, "You will receive an SMS on day 5, day 6 and day 7 of this loan, on " + [5, 6, 7].map(d => fmtDate(l.disbursedAt + (d - 1) * DAY)).join(", ") + "."));
+}
+
+function calculator() {
+  const out = h("div");
+  const draw = () => {
+    const c = toCents($("amt").value);
+    out.replaceChildren();
+    if (c === null) return setErr("amt", "Enter a valid amount, for example 50,000.");
+    if (c < PRODUCT.minCents || c > PRODUCT.maxCents) return setErr("amt", "Amount must be between KES 10,000 and KES 100,000.");
+    setErr("amt", "");
+    const r = calc(c, PRODUCT.ratePct);
+    [["Principal", kes(r.principalCents)], ["Interest (" + PRODUCT.ratePct + "% flat, 1 week)", kes(r.interestCents)], ["Total to repay", kes(r.totalRepayCents)], ["Repay by", fmtDate(Date.now() + PRODUCT.tenureDays * DAY)]]
+      .forEach(([t, v]) => out.append(h("div", { class: "kv" }, h("span", null, t), h("span", { class: "money" }, v))));
+  };
+  main.append(h("h1", null, "Loan calculator"), h("div", { class: "panel" }, ...field("amt", "Amount (KES)", { inputmode: "decimal", value: "50,000", "data-money": "", oninput: draw }), out));
+  draw();
+}
+
+function apply() {
+  main.append(h("h1", null, "Apply for a loan"));
+  if (activeLoan()) { main.append(h("div", { class: "note warn" }, "You already have an active loan. Repay it before applying again.")); return; }
+  const cap = { id: null, selfie: null };
+  const f = h("form", { class: "panel", novalidate: "" },
+    h("div", { class: "note" }, "Weekly Micro Loan. KES 10,000 - 100,000, 20% flat, repay in 7 days. You need a National ID, a selfie and one guarantor."),
+    ...field("a-amt", "Loan amount (KES)", { inputmode: "decimal", "data-money": "" }),
+    ...field("a-idno", "National ID number", { inputmode: "numeric" }),
+    ...capField(cap, "id", "cap-id", "National ID photo", "id"),
+    ...capField(cap, "selfie", "cap-selfie", "Selfie with liveness check", "selfie"),
+    h("h2", null, "Guarantor"),
+    h("div", { class: "grid2" }, h("div", null, ...field("g-name", "Full name")), h("div", null, ...field("g-phone", "Phone number", { inputmode: "tel" }))),
+    ...field("g-id", "Guarantor National ID number", { inputmode: "numeric" }),
+    h("div", { class: "row" }, h("button", { class: "btn", type: "submit" }, "Submit application")));
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    const c = toCents($("a-amt").value), idno = $("a-idno").value.trim(), gp = $("g-phone").value.trim().replace(/\s/g, "");
+    const ok = [
+      setErr("a-amt", c !== null && c >= PRODUCT.minCents && c <= PRODUCT.maxCents ? "" : "Enter an amount from 10,000 to 100,000."),
+      setErr("a-idno", /^\d{7,8}$/.test(idno) ? "" : "National ID must be 7 or 8 digits."),
+      setErr("cap-id", cap.id ? "" : "Capture a photo of your National ID with the camera."),
+      setErr("cap-selfie", cap.selfie ? "" : "Complete the selfie liveness check."),
+      setErr("g-name", $("g-name").value.trim().length >= 3 ? "" : "A guarantor is required. Enter their full name."),
+      setErr("g-phone", /^(07|01)\d{8}$/.test(gp) ? "" : "Enter a valid Kenyan phone number, for example 0712345678."),
+      setErr("g-id", /^\d{7,8}$/.test($("g-id").value.trim()) ? "" : "Guarantor National ID must be 7 or 8 digits.")
+    ].every(Boolean);
+    if (!ok) return;
+    const sb = f.querySelector("button[type=submit]"); sb.disabled = true;
+    let r;
+    try {
+      const idPath = await uploadImage(cap.id.dataUrl), selfiePath = await uploadImage(cap.selfie.dataUrl);
+      r = await rpc("apply_loan", { p_amount: c, p_nid: idno, p_id_path: idPath, p_selfie_path: selfiePath, p_face: await faceHash(cap.selfie.dataUrl), p_nonce: cap.selfie.nonce, p_motion: cap.selfie.motion || 0,
+        p_gname: $("g-name").value.trim(), p_gphone: gp, p_gnid: $("g-id").value.trim(), p_idem: crypto.randomUUID() });
+    } catch (er) { sb.disabled = false; return setErr("a-amt", er.message); }
+    await sync();
+    go("loan", r.ref);
+    main.prepend(h("div", { class: "note", role: "status" }, "Application submitted. Your live selfie, ID photo and guarantor confirmation will be checked before approval."));
+  });
+  main.append(f);
+}
+
+function loanList() {
+  const rows = myLoans();
+  const f = h("form", { class: "panel noprint", novalidate: "" }, ...field("lookup", "Open a loan by ID", { placeholder: "L-1001" }), h("button", { class: "btn sec", type: "submit" }, "Open loan"));
+  f.addEventListener("submit", e => { e.preventDefault(); const id = $("lookup").value.trim().toUpperCase(); if (!id) return setErr("lookup", "Enter a loan ID."); go("loan", id); });
+  main.append(h("h1", null, "My loans"), rows.length ? h("div", { class: "panel" }, tbl(["Loan", "Status", "Principal", "Total", "Balance", ""],
+    rows.map(l => [l.id, badge(l.status), kes(l.principalCents), kes(l.totalRepayCents), kes(balance(l)), h("button", { class: "btn sec", type: "button", onclick: () => go("loan", l.id) }, "Open")]), [2, 3, 4])) : h("div", { class: "note" }, "No loans yet. Apply for your first loan."), f);
+}
+
+function loanDetail() {
+  const r = canOpen(openId);
+  if (r.denied) { main.append(h("h1", null, "Access Denied"), h("div", { class: "note bad" }, "This loan does not belong to your account. You can only view your own loans."), h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: () => go("loans") }, "Back to my loans"))); return; }
+  if (r.error) { main.append(h("h1", null, "Loan not found"), h("div", { class: "note warn" }, r.error)); return; }
+  const l = r.loan, idx = Math.max(STATES.indexOf(l.status), 0);
+  const steps = h("div", { class: "steps" }, STATES.map((s, i) => h("span", { class: i === idx ? "on" : i < idx ? "done" : "" }, s)));
+  const led = [];
+  if (l.disbursedAt) led.push([fmtDate(l.disbursedAt), "Disbursed " + l.disbursementRef, kes(l.principalCents), "-", kes(l.totalRepayCents)]);
+  let run = l.totalRepayCents;
+  l.payments.forEach(p => { run -= p.amountCents; led.push([fmtDate(p.at), "Paid " + p.ref, "-", kes(p.amountCents), kes(Math.max(run, 0))]); });
+  if (led.length) led.push([h("strong", null, "Totals"), "", kes(l.disbursedAt ? l.principalCents : 0), kes(paidTotal(l)), kes(balance(l))]);
+  main.append(h("h1", null, "Loan " + l.id), h("div", { class: "panel" }, steps,
+    h("div", { class: "grid2" },
+      h("div", null, h("div", { class: "lbl" }, "Principal"), money(l.principalCents), h("div", { class: "lbl" }, "Interest"), h("div", null, money(l.interestCents)), h("div", { class: "lbl" }, "Total to repay"), h("div", null, money(l.totalRepayCents))),
+      h("div", null, h("div", { class: "lbl" }, "Due date"), h("div", null, fmtDate(l.dueAt)), h("div", { class: "lbl" }, "Installment"), h("div", null, l.installmentNumber), h("div", { class: "lbl" }, "Arrears"), h("div", null, arrearsDays(l) + " day(s)")))),
+    h("h2", null, "Ledger"),
+    h("div", { class: "panel" }, led.length ? tbl(["Date", "Entry", "Disbursed", "Paid", "Balance"], led, [2, 3, 4]) : h("p", null, "No ledger entries until the loan is disbursed.")),
+    l.overpaymentCreditCents ? h("div", { class: "note" }, "Overpayment credit: " + kes(l.overpaymentCreditCents)) : null,
+    h("div", { class: "row noprint" },
+      h("button", { class: "btn", type: "button", disabled: !["ACTIVE", "OVERDUE"].includes(l.status), onclick: () => repayDialog(l) }, "Repay with M-Pesa"),
+      h("button", { class: "btn sec", type: "button", onclick: () => window.print() }, "Print statement")));
+}
+
+function repayDialog(l) {
+  const d = $("dlg");
+  const f = h("form", { novalidate: "", method: "dialog" },
+    h("h1", { class: "h-sm" }, "Repay loan " + l.id),
+    h("p", { class: "lbl" }, "Pay to Till 5123456 or Paybill 400200, account " + l.id + ". Then enter the M-Pesa code below."),
+    h("p", null, "Balance: ", money(balance(l))),
+    ...field("r-amt", "Amount (KES)", { inputmode: "decimal", "data-money": "", value: numFmt(balance(l)) }),
+    ...field("r-code", "M-Pesa code", { maxlength: "10", autocomplete: "off", placeholder: "QJK4T8M2PA", class: "upper" }),
+    h("div", { class: "row" }, h("button", { class: "btn", type: "submit", id: "r-go" }, "Submit repayment"), h("button", { class: "btn sec", type: "button", onclick: () => d.close() }, "Cancel")));
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    const c = toCents($("r-amt").value), code = $("r-code").value.trim().toUpperCase();
+    const ok = [
+      setErr("r-amt", c !== null && c > 0 ? "" : "Enter an amount greater than zero."),
+      setErr("r-code", !/^[A-Z0-9]{10}$/.test(code) ? "M-Pesa code must be 10 letters and digits." : "")
+    ].every(Boolean);
+    if (!ok) return;
+    $("r-go").disabled = true;
+    try { await rpc("submit_repayment", { p_ref: l.id, p_amount: c, p_mpesa: code, p_idem: crypto.randomUUID() }); }
+    catch (er) { $("r-go").disabled = false; return setErr("r-code", er.message); }
+    d.close();
+    await sync();
+    go(view, view === "loan" ? l.id : null);
+    main.prepend(h("div", { class: "note" }, "Payment submitted. Your balance updates once Finance confirms it against the M-Pesa statement."));
+  });
+  d.replaceChildren(f);
+  if (!d.open) d.showModal();
+}
+
+$("logout").addEventListener("click", () => { signOut(); session.clear(); loginView(); });
+async function putPassword(token, p, code) {
+  let tk = token;
+  const auth = t => ({ Authorization: "Bearer " + t });
+  if (code) {   /* accounts with an authenticator must pass it before the password can change */
+    const u = await http("/auth/v1/user", { headers: auth(tk) });
+    const f = ((u && u.factors) || []).find(x => x.factor_type === "totp" && x.status === "verified");
+    if (!f) throw fail("No authenticator is set up for this account.");
+    try {
+      const ch = await http("/auth/v1/factors/" + f.id + "/challenge", { method: "POST", headers: auth(tk), body: {} });
+      tk = (await http("/auth/v1/factors/" + f.id + "/verify", { method: "POST", headers: auth(tk), body: { challenge_id: ch.id, code } })).access_token;
+    } catch (e) { throw fail("That code is incorrect or expired."); }
+  }
+  await http("/auth/v1/user", { method: "PUT", headers: auth(tk), body: { password: p } });
+}
+function setPasswordView(token, type) {
+  history.replaceState(null, "", location.pathname);
+  let needCode = false;
+  const codeBox = h("div", { hidden: "" }, ...field("rc", "Authenticator code", { inputmode: "numeric", maxlength: "6", autocomplete: "one-time-code" }));
+  const f = h("form", { class: "panel login", novalidate: "" }, h("h1", null, type === "invite" ? "Welcome. Choose your password" : "Choose a new password"),
+    h("div", { class: "note" }, "Only you will know this password. Use at least 6 characters; longer is safer."),
+    ...field("np", "New password", { type: "password", autocomplete: "new-password" }), ...field("np2", "Confirm password", { type: "password", autocomplete: "new-password" }),
+    codeBox, h("button", { class: "btn", type: "submit" }, "Save password"));
+  f.addEventListener("submit", async e => {
+    e.preventDefault(); const p = $("np").value;
+    const ok = [setErr("np", p.length >= 6 ? "" : "Use at least 6 characters."), setErr("np2", $("np2").value === p ? "" : "Passwords do not match.")].every(Boolean);
+    if (!ok) return;
+    try { await putPassword(token, p, needCode ? $("rc").value.trim() : ""); }
+    catch (er) {
+      if (/aal2/i.test(er.message)) { needCode = true; codeBox.hidden = false; return setErr("rc", "Enter the 6-digit code from your authenticator app, then save again."); }
+      return setErr("np", er.message);
+    }
+    loginView("Password saved. Sign in with your new password.");
+  });
+  renderShell(); main.replaceChildren(f); $("np").focus();
+}
+function recoveryView() {
+  renderShell();
+  const f = h("form", { class: "panel login", novalidate: "" }, h("h1", null, "Reset your password"),
+    h("div", { class: "note" }, "Enter your email. If an account exists, we will send a reset link to it."),
+    ...field("rec", "Email", { type: "email", autocomplete: "username" }),
+    h("div", { class: "row" }, h("button", { class: "btn", type: "submit" }, "Send reset link"), h("button", { class: "btn sec", type: "button", onclick: () => loginView() }, "Back")));
+  f.addEventListener("submit", async e => {
+    e.preventDefault(); const em = $("rec").value.trim().toLowerCase();
+    if (!setErr("rec", /^\S+@\S+\.\S+$/.test(em) ? "" : "Enter a valid email address.")) return;
+    try { await http("/auth/v1/recover?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { method: "POST", anon: true, body: { email: em } }); }
+    catch (er) { /* never reveal whether an email has an account */ }
+    loginView("If that email has an account, a reset link is on its way. Open it on this device.");
+  });
+  main.replaceChildren(f); $("rec").focus();
+}
+function changePasswordDialog() {
+  const d = $("dlg"), s = session.get();
+  if (!s) return;
+  const f = h("form", { novalidate: "" }, h("h1", { class: "h-sm" }, "Change password"),
+    ...field("cp-old", "Current password", { type: "password", autocomplete: "current-password" }),
+    ...field("cp-new", "New password (6+ characters)", { type: "password", autocomplete: "new-password" }),
+    ...field("cp-new2", "Confirm new password", { type: "password", autocomplete: "new-password" }),
+    h("div", { class: "row" }, h("button", { class: "btn", type: "submit" }, "Change password"), h("button", { class: "btn sec", type: "button", onclick: () => d.close() }, "Cancel")));
+  f.addEventListener("submit", async e => {
+    e.preventDefault(); const o = $("cp-old").value, p = $("cp-new").value;
+    const ok = [setErr("cp-old", o ? "" : "Enter your current password."), setErr("cp-new", p.length >= 6 && p !== o ? "" : "Use at least 6 characters, different from the current one."),
+      setErr("cp-new2", $("cp-new2").value === p ? "" : "Passwords do not match.")].every(Boolean);
+    if (!ok) return;
+    try { await http("/auth/v1/token?grant_type=password", { method: "POST", anon: true, body: { email: s.email, password: o } }); }   /* proves they know the current password; this extra session is discarded */
+    catch (er) { return setErr("cp-old", "Current password is incorrect."); }
+    try { await http("/auth/v1/user", { method: "PUT", body: { password: p } }); } catch (er) { return setErr("cp-new", er.message); }
+    d.close(); notice("Password changed", "Use your new password the next time you sign in.");
+  });
+  d.replaceChildren(f); if (!d.open) d.showModal(); $("cp-old").focus();
+}
+(function boot() {
+  document.title = APP + " - " + document.title.split(" - ").pop();
+  const bn = document.getElementById("brand"); if (bn) bn.textContent = APP;
+  const pc = document.getElementById("pwchange"); if (pc) pc.addEventListener("click", changePasswordDialog);
+  const hp = new URLSearchParams(location.hash.slice(1)), t = hp.get("type");
+  if (hp.get("access_token") && (t === "invite" || t === "recovery")) return setPasswordView(hp.get("access_token"), t);
+  if (hp.get("access_token") && t === "signup") { history.replaceState(null, "", location.pathname); return loginView("Email confirmed. You can sign in now."); }
+  loginView();
+})();
+})();
+</script>
+</body>
+</html>
