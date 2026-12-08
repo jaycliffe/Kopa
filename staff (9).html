@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-zAmJjBTHvydOSfrPAZ0j72hT3ouFk+os5Av9xqgEiNI='; style-src 'sha256-nsHw8Eh8hM4J/Al/c/n4qbG+QsO3mscVyQz4iM4ANP8='; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co; media-src 'self' blob:; form-action 'none'; base-uri 'none'; object-src 'none'; require-trusted-types-for 'script'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff Portal</title>
+<style>
+:root{--ink:#1c1f4a;--ink-2:#4b5078;--paper:#f4f5fb;--surface:#fff;--line:#d6d9ee;--brand:#3f51b5;--brand-d:#2e3c8f;--warn:#a4500a;--danger:#b3261e;--ok:#17703a;--r:6px;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 var(--font);color:var(--ink);background:var(--paper);min-height:100vh;display:flex;flex-direction:column}
+.money,td.num,th.num{font-variant-numeric:tabular-nums}
+header.top{background:var(--ink);color:#fff;display:flex;align-items:center;gap:16px;padding:12px 24px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.logo svg{width:28px;height:28px}
+.top .sp{flex:1}
+.top a,.top button.link{color:#d3d8f3;font-size:14px;background:none;border:0;cursor:pointer;text-decoration:underline;padding:0;font-family:inherit}
+.userbar{background:#e4e7f8;padding:8px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:14px;border-bottom:1px solid var(--line)}
+.userbar .sp{flex:1}
+.userbar button{background:none;border:0;color:var(--brand);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+nav.tabs{display:flex;gap:4px;padding:0 24px;background:var(--surface);border-bottom:1px solid var(--line);overflow-x:auto}
+nav.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;font:inherit;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-current=page]{color:var(--brand);border-color:var(--brand);font-weight:600}
+main{flex:1;width:100%;max-width:1040px;margin:0 auto;padding:24px}
+footer{padding:16px 24px;text-align:center;color:var(--ink-2);font-size:13px;border-top:1px solid var(--line)}
+h1{font-size:24px;margin:0 0 16px}h2{font-size:18px;margin:24px 0 10px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:16px;overflow-x:auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:16px}
+.kpis .panel{margin:0}.kpis .big{font-size:24px;font-weight:700;line-height:1.2;margin-top:4px}
+.lbl{color:var(--ink-2);font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:14px}
+input,select{width:100%;padding:10px 12px;border:1px solid #a6acd4;border-radius:var(--r);font:inherit;background:#fff;color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #8d98e0;outline-offset:1px}
+.btn{background:var(--brand);color:#fff;border:0;border-radius:var(--r);padding:8px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--brand-d)}.btn.sec{background:#fff;color:var(--brand);border:1px solid var(--brand)}.btn.dng{background:var(--danger)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.err{color:var(--danger);font-size:13px;margin-top:4px;min-height:1em}
+.note{background:#eceefb;border-left:4px solid var(--brand);padding:10px 14px;border-radius:0 var(--r) var(--r) 0;font-size:14px;margin-bottom:12px}
+.note.bad{background:#fbeceb;border-color:var(--danger)}.note.warn{background:#fcf1e6;border-color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th.num,td.num{text-align:right}
+th{color:var(--ink-2);font-weight:600;background:#f0f1fa}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600;background:#e4e7f8}
+.badge.ACTIVE,.badge.DISBURSED,.badge.APPROVED,.badge.CLOSED{background:#dff1e6;color:var(--ok)}
+.badge.OVERDUE,.badge.REJECTED{background:#fbe1df;color:var(--danger)}
+.viol{color:var(--danger);font-weight:600;font-size:13px}
+dialog{border:0;border-radius:var(--r);padding:24px;width:min(440px,94vw);box-shadow:0 12px 40px rgba(18,38,58,.3)}
+dialog::backdrop{background:rgba(18,38,58,.5)}
+.login{max-width:400px;margin:48px auto}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}main{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+html{-webkit-text-size-adjust:100%}
+body{overflow-x:hidden}
+input,select{font-size:16px;min-width:0;max-width:100%}
+.panel{overflow-x:visible}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.big{overflow-wrap:anywhere}
+.hero .big{font-size:clamp(22px,7vw,34px)}
+nav.tabs{flex-wrap:wrap;overflow:visible;padding:0 12px}
+nav.tabs button{padding:10px 12px}
+.userbar{padding:8px 16px}
+dialog{max-height:90vh;overflow:auto}
+.btn.flagged{opacity:.6}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+@media(max-width:720px){
+header.top,.userbar,footer{padding-left:16px;padding-right:16px}
+main{padding:16px 12px}.panel{padding:16px}
+table,tbody,tr,td{display:block;width:100%}
+thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+tr{border:1px solid var(--line);border-radius:var(--r);margin-bottom:12px;padding:2px 0}
+td{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:right!important;border-bottom:1px solid var(--line);padding:8px 12px}
+td:last-child{border-bottom:0}
+td::before{content:attr(data-label);font-weight:600;color:var(--ink-2);text-align:left;flex:0 0 38%}
+td:empty{display:none}
+}
+
+.cam{width:100%;max-height:50vh;background:#000;border-radius:var(--r);display:block;margin-bottom:8px}
+.thumb{display:block;width:100%;max-height:40vh;object-fit:contain;border-radius:var(--r);border:1px solid var(--line);margin-bottom:8px}
+.h-sm{font-size:20px;margin:0 0 12px}
+.fs22,.hero .big.fs22{font-size:22px}
+.mt0{margin-top:0}
+.sub{font-weight:400;font-size:14px;color:#d3d8f3}
+.badge.VERIFIED{background:#dff1e6;color:var(--ok)}
+.badge.FLAGGED{background:#fcf1e6;color:var(--warn)}
+.upper{text-transform:uppercase}
+.m0{margin:0}
+button.link{background:none;border:0;color:var(--brand);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#3f51b5"/><path d="M9 8v16M9 16l9-8M9 16l9 8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="brand">Loan System</span><span class="sub">Staff</span></div>
+  <span class="sp"></span>
+</header>
+<div class="userbar" id="userbar" hidden></div>
+<nav class="tabs" id="tabs" hidden aria-label="Staff sections"></nav>
+<main id="main"></main>
+<footer>All amounts in KES, stored as integer cents.</footer>
+<dialog id="dlg"></dialog>
+<dialog id="cam"></dialog>
+
+<script src="config.js"></script>
+<script>
+(() => {
+"use strict";
+if (window.top !== window.self) { document.body.replaceChildren(h("main", null, h("p", null, "This page cannot be shown inside another page. This protects you from clickjacking."), h("a", { href: window.location.href, target: "_blank", rel: "noopener" }, "Open in a new tab"))); return; }
+/* Session: in production POST /api/v1/auth/login sets an HttpOnly, Secure, SameSite=Strict cookie and every
+   request uses credentials:"include". Tokens never go into localStorage. The demo keeps a non-secret
+   session descriptor in sessionStorage. The server must enforce every permission checked here. */
+const CFG = window.APP_CONFIG || {}, SB_URL = CFG.SUPABASE_URL, SB_KEY = CFG.SUPABASE_ANON_KEY;
+const APP = String(CFG.APP_NAME || "Loan System").slice(0, 40);   /* the client's system name, set in config.js */
+/* Supabase backend. Tokens live in memory ONLY (never localStorage, sessionStorage or readable cookies), so a reload signs the user out.
+   Every permission below is a convenience; the database enforces roles, MFA (aal2), maker-checker and row access. */
+let tokens = null, refreshT = null;
+const fail = (m, code) => Object.assign(new Error(m), { code });
+async function http(path, o) {
+  o = o || {};
+  if (!SB_URL || !SB_KEY || /YOUR-/.test(SB_URL)) throw fail("The app is not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY in config.js.");
+  let r;
+  try {
+    r = await fetch(SB_URL + path, { method: o.method || "GET", cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer",
+      headers: Object.assign({ apikey: SB_KEY }, o.anon || !tokens ? {} : { Authorization: "Bearer " + tokens.access_token }, o.raw ? {} : { "Content-Type": "application/json" }, o.headers),
+      body: o.raw ? o.body : o.body === undefined ? undefined : JSON.stringify(o.body) });
+  } catch (e) { throw fail("Cannot reach the server. Check your connection."); }
+  const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) { /* non-JSON body */ }
+  if (!r.ok) throw fail((j && (j.msg || j.message || j.error_description || j.error)) || "Request failed (" + r.status + ").", r.status);
+  return j;
+}
+function setTokens(t) {
+  tokens = t; clearTimeout(refreshT);
+  if (t) refreshT = setTimeout(async () => {
+    try { setTokens(await http("/auth/v1/token?grant_type=refresh_token", { method: "POST", anon: true, body: { refresh_token: t.refresh_token } })); }
+    catch (e) { setTokens(null); location.reload(); }
+  }, Math.max((t.expires_in || 3600) - 60, 30) * 1000);
+}
+const rows = q => http("/rest/v1/" + q);
+async function rpc(name, args) { const r = await http("/rest/v1/rpc/" + name, { method: "POST", body: args || {} }); if (r && r.ok === false) throw fail(r.message || "Not allowed.", r.code); return r; }
+async function fn(name, body) { const r = await http("/functions/v1/" + name, { method: "POST", body }); if (r && r.ok === false) throw fail(r.message || "Not allowed."); return r; }
+function dataToBlob(u) { const b = atob(u.split(",")[1]), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: "image/jpeg" }); }
+async function uploadImage(dataUrl) {
+  const path = session.get().userId + "/" + crypto.randomUUID() + ".jpg";
+  await http("/storage/v1/object/kyc/" + path, { method: "POST", raw: true, headers: { "Content-Type": "image/jpeg", "x-upsert": "false" }, body: dataToBlob(dataUrl) });
+  return path;
+}
+async function signOut() { try { if (tokens) await http("/auth/v1/logout", { method: "POST" }); } catch (e) { /* already expired */ } setTokens(null); }
+const mfa = { factorId: null, role: null };
+/* Password step, then TOTP. First login enrolls an authenticator app; later logins just ask for the code. */
+async function passwordStep(email, password) {
+  let t;
+  try { t = await http("/auth/v1/token?grant_type=password", { method: "POST", anon: true, body: { email: email.toLowerCase(), password } }); }
+  catch (e) { throw fail(/not confirmed/i.test(e.message) ? "Your email address is not confirmed yet. Check your inbox for the confirmation link, or contact the lender." : e.code === 400 || e.code === 401 ? "Email or password is incorrect." : e.message); }
+  setTokens(t);
+  if (CFG.REQUIRE_MFA === false) return { mfaRequired: false, user: t.user };   /* authenticator codes switched off in config.js (and in the database) */
+  const f = ((t.user && t.user.factors) || []).find(x => x.factor_type === "totp" && x.status === "verified");
+  if (f) { mfa.factorId = f.id; return { mfaRequired: true }; }
+  const e = await http("/auth/v1/factors", { method: "POST", body: { factor_type: "totp", friendly_name: APP + " " + new Date().toISOString() } });
+  mfa.factorId = e.id; return { mfaRequired: true, enroll: e.totp };
+}
+async function totpStep(code) {
+  if (!mfa.factorId) throw fail("Sign in again.");
+  try {
+    const c = await http("/auth/v1/factors/" + mfa.factorId + "/challenge", { method: "POST", body: {} });
+    const t = await http("/auth/v1/factors/" + mfa.factorId + "/verify", { method: "POST", body: { challenge_id: c.id, code } });
+    setTokens(t); mfa.factorId = null; return t.user;
+  } catch (e) { throw fail("That code is incorrect or expired."); }
+}
+/* Supabase returns the QR as an unescaped SVG data URL, which many mobile browsers refuse to draw. Re-encode it properly. */
+const qrSrc = q => { const body = String(q || "").slice(String(q || "").indexOf(",") + 1); return "data:image/svg+xml;charset=utf-8," + (body.charAt(0) === "<" ? encodeURIComponent(body) : body); };
+const ms = t => (t ? new Date(t).getTime() : null);
+const mapLoan = (r, pays) => ({ id: r.ref, borrowerId: r.borrower_id, principalCents: r.principal_cents, interestCents: r.interest_cents, feeCents: r.fee_cents, penaltyCents: r.penalty_cents,
+  totalRepayCents: r.total_cents, paid: { penaltyCents: r.paid_penalty_cents, feeCents: r.paid_fee_cents, interestCents: r.paid_interest_cents, principalCents: r.paid_principal_cents },
+  overpaymentCreditCents: r.overpayment_credit_cents, status: r.status, appraisal: r.appraisal, createdBy: r.created_by, appraisedBy: r.appraised_by, approvedBy: r.approved_by,
+  disbursementRef: r.disbursement_ref, disbursedAt: ms(r.disbursed_at), dueAt: ms(r.due_at), installmentNumber: r.installment_number, payments: pays || [] });
+const mapPay = p => ({ ref: p.mpesa_ref, amountCents: p.amount_cents, at: ms(p.created_at), confirmedBy: p.confirmed_by,
+  alloc: { penaltyCents: p.alloc_penalty_cents, feeCents: p.alloc_fee_cents, interestCents: p.alloc_interest_cents, principalCents: p.alloc_principal_cents, overpaymentCreditCents: p.alloc_credit_cents } });
+const groupPays = pay => { const g = {}; pay.forEach(p => (g[p.loan_id] = g[p.loan_id] || []).push(mapPay(p))); return g; };
+const DAY = 86400000;
+const MPESA = /^[A-Z0-9]{10}$/;
+const WATERFALL = ["penaltyCents", "feeCents", "interestCents", "principalCents"];
+const WLABEL = { penaltyCents: "Penalties", feeCents: "Fees", interestCents: "Interest", principalCents: "Principal" };
+const ROLES = { LOAN_OFFICER: "Loan Officer", APPROVER: "Approver", ACCOUNTANT: "Accountant / Finance", ADMIN: "Admin" };
+const VIEWS = {
+  dash: ["Dashboard KPIs", ["ADMIN"]], borrowers: ["Borrower Registration", ["LOAN_OFFICER"]], queue: ["Underwriting Queue", ["APPROVER"]],
+  disburse: ["Disbursement Queue", ["ACCOUNTANT"]], repay: ["Repayment Confirmation", ["ACCOUNTANT"]], collections: ["Daily Collections", ["ACCOUNTANT"]],
+  ledger: ["Ledger", ["ACCOUNTANT", "ADMIN"]], loans: ["All Loans", ["ADMIN"]], users: ["Users", ["ADMIN"]], products: ["Product Builder", ["ADMIN"]], audit: ["Audit Logs", ["ADMIN"]]
+};
+
+let staff = [], products = [], borrowers = [], loans = [], auditLog = [], staffAdmin = [], sodOn = true;
+function calc(principalCents, ratePct) {
+  const interestCents = Math.round((principalCents * ratePct) / 100);
+  return { principalCents, interestCents, totalRepayCents: principalCents + interestCents };
+}
+const owed = l => l.penaltyCents + l.feeCents + l.interestCents + l.principalCents;
+const paidTotal = l => WATERFALL.reduce((s, k) => s + l.paid[k], 0);
+const balance = l => owed(l) - paidTotal(l);
+const arrearsDays = l => (!l.dueAt || balance(l) <= 0 || Date.now() <= l.dueAt) ? 0 : Math.ceil((Date.now() - l.dueAt) / DAY);
+function refresh(l) {
+  if (balance(l) <= 0 && l.disbursedAt) l.status = "CLOSED";
+  else if (["ACTIVE", "OVERDUE"].includes(l.status)) l.status = arrearsDays(l) > 0 ? "OVERDUE" : "ACTIVE";
+  return l;
+}
+function allocate(l, amountCents) {
+  let rest = amountCents;
+  const a = { penaltyCents: 0, feeCents: 0, interestCents: 0, principalCents: 0, overpaymentCreditCents: 0 };
+  for (const k of WATERFALL) { const take = Math.min(l[k] - l.paid[k], rest); a[k] = take; l.paid[k] += take; rest -= take; }
+  a.overpaymentCreditCents = rest; l.overpaymentCreditCents += rest;
+  return a;
+}
+function toCents(s) {
+  const t = String(s).trim().replace(/,/g, "");
+  if (!/^\d+(\.\d{1,2})?$/.test(t)) return null;
+  const [w, f = ""] = t.split(".");
+  return Number(w) * 100 + Number((f + "00").slice(0, 2));
+}
+function kes(c) { const a = Math.abs(c); return (c < 0 ? "-" : "") + "KES " + Math.floor(a / 100).toLocaleString("en-KE") + "." + String(a % 100).padStart(2, "0"); }
+const fmtDate = t => t ? new Date(t).toLocaleDateString("en-KE", { day: "2-digit", month: "short", year: "numeric" }) : "-";
+const fmtTime = t => new Date(t).toLocaleString("en-KE", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+const nameOf = id => (borrowers.find(b => b.id === id) || staff.find(s => s.id === id) || { name: id || "-" }).name;
+const product = () => products.find(p => p.active) || products[0];
+
+const session = (() => { let s = null; return { get: () => s, set: v => { s = v; }, clear: () => { s = null; } }; })();
+function audit() { /* the database writes the audit trail (append-only, hash-chained); nothing is logged from the browser */ }
+const api = {
+  async login(email, password, role) { mfa.role = role; const r = await passwordStep(email, password); return r.mfaRequired ? r : { session: await this.finish(r.user) }; },
+  async verifyOtp(code) { return this.finish(await totpStep(code)); },
+  async finish(u) {
+    const [me, rl] = await Promise.all([rows("staff?select=full_name,active&user_id=eq." + u.id), rows("staff_roles?select=role")]);
+    if (!me.length) {
+      const md = u.user_metadata || {};
+      if (md.intent === "staff") { try { await rpc("request_staff_access", { p_full_name: md.full_name || "" }); } catch (er) { await signOut(); throw er; } await signOut(); throw fail("Your request has been sent. An administrator must approve it before you can sign in."); }
+      await signOut(); throw fail("This is not a staff account.");
+    }
+    if (!me[0].active) { await signOut(); throw fail("Your access request is waiting for administrator approval, or this account is disabled."); }
+    if (!rl.some(x => x.role === mfa.role)) { await signOut(); throw fail("Your account is not assigned the " + ROLES[mfa.role] + " role."); }
+    return { userId: u.id, name: me[0].full_name, role: mfa.role, email: u.email };
+  }
+};
+async function sync() {
+  const admin = role() === "ADMIN", none = Promise.resolve([]);
+  const [ls, bs, ks, gs, dir, ps, pay, sa, au, st] = await Promise.all([
+    rows("loans_v?select=*&order=created_at.desc"), rows("borrowers?select=id,full_name,phone,national_id,officer_id"), rows("kyc_v?select=*"),
+    rows("guarantors?select=borrower_id,full_name,phone,national_id,verified_at"), rows("staff_directory?select=*"), rows("products?select=*&order=created_at"),
+    rows("payments?select=*&order=created_at"), admin ? rows("staff_admin_v?select=*&order=full_name") : none,
+    admin ? rows("audit_log?select=*&order=id.desc&limit=500") : none, admin ? rows("app_settings?select=enforce_sod") : none]);
+  staff = dir.map(s => ({ id: s.user_id, name: s.full_name }));
+  staffAdmin = sa.map(s => ({ id: s.user_id, name: s.full_name, email: s.email, roles: s.roles, active: s.active, pending: s.pending }));
+  sodOn = st.length ? st[0].enforce_sod : true;
+  products = ps.map(p => ({ id: p.id, name: p.name, minCents: p.min_cents, maxCents: p.max_cents, ratePct: p.rate_pct, tenureDays: p.tenure_days, penaltyCents: p.penalty_cents, feeCents: p.fee_cents, active: p.active }));
+  const kb = {}, gb = {}; ks.forEach(k => { kb[k.borrower_id] = k; }); gs.forEach(g => { gb[g.borrower_id] = g; });
+  borrowers = bs.map(b => {
+    const k = kb[b.id] || { flags: [], status: "PENDING", mpesa_match: false }, g = gb[b.id] || {};
+    return { id: b.id, name: b.full_name, phone: b.phone, idNo: b.national_id, officerId: b.officer_id, guarantor: { name: g.full_name, phone: g.phone, idNo: g.national_id },
+      kyc: { checks: { idDocument: true, liveness: true, duplicate: k.flags.some(f => /matches/.test(f)) ? "flagged" : "clear", mpesaName: k.mpesa_match ? "match" : "mismatch", guarantor: k.guarantor_verified ? "verified" : "pending" },
+        flags: k.flags, cleared: !!k.cleared, rejected: k.status === "REJECTED", liveness: { motion: k.liveness_motion }, images: true } };
+  });
+  const g = groupPays(pay); loans = ls.map(r => mapLoan(r, g[r.id]));
+  auditLog = au.map(a => ({ id: a.id, at: ms(a.at), actor: a.actor, role: a.actor_role || "-", action: a.action, detail: a.detail || "" })).reverse();
+}
+async function reload(v) { try { await sync(); } catch (er) { flash("Could not refresh: " + er.message, "bad"); } go(v); }
+async function after(v, msg) { await sync(); go(v); if (msg) flash(msg); }
+
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [n, v] of Object.entries(attrs || {})) {
+    if (n === "class") e.className = v;
+    else if (n.startsWith("on")) e.addEventListener(n.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(n, v);
+  }
+  for (const k of kids.flat(Infinity)) if (k != null) e.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return e;
+}
+function field(id, label, attrs, tag) {
+  return [h("label", { for: id }, label), h(tag || "input", Object.assign({ id, name: id }, attrs)), h("div", { class: "err", id: id + "-err", role: "alert" })];
+}
+function tbl(heads, rows, numCols) {
+  const nc = new Set(numCols || []);
+  return h("table", null, h("thead", null, h("tr", null, heads.map((x, i) => h("th", { class: nc.has(i) ? "num" : "", scope: "col" }, x)))),
+    h("tbody", null, rows.map(r => h("tr", null, r.map((c, i) => h("td", { class: nc.has(i) ? "num" : "", "data-label": heads[i] }, c))))));
+}
+const $ = id => document.getElementById(id);
+const setErr = (id, m) => { $(id + "-err").textContent = m || ""; return !m; };
+const badge = s => h("span", { class: "badge " + s }, s);
+const main = $("main");
+let view = null;
+
+const numFmt = c => Math.floor(c / 100).toLocaleString("en-US") + (c % 100 ? "." + String(c % 100).padStart(2, "0") : "");
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (!t.matches || !t.matches("[data-money]")) return;
+  const digitsBefore = t.value.slice(0, t.selectionStart).replace(/[^\d.]/g, "").length;
+  const raw = t.value.replace(/[^\d.]/g, ""), i = raw.indexOf(".");
+  let ip = (i < 0 ? raw : raw.slice(0, i)).replace(/^0+(?=\d)/, "").slice(0, 9);
+  const fp = i < 0 ? null : raw.slice(i + 1).replace(/\./g, "").slice(0, 2);
+  if (!ip && fp !== null) ip = "0";
+  const out = ip.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (fp !== null ? "." + fp : "");
+  t.value = out;
+  let seen = 0, pos = 0;
+  while (pos < out.length && seen < digitsBefore) { if (/[\d.]/.test(out[pos])) seen++; pos++; }
+  t.setSelectionRange(pos, pos);
+});
+function notice(title, msg) {
+  const d = document.getElementById("dlg");
+  d.replaceChildren(h("h1", { class: "h-sm" }, title), h("div", { class: "note bad", role: "alert" }, msg),
+    h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: () => d.close() }, "Close")));
+  if (!d.open) d.showModal();
+}
+
+
+function role() { const s = session.get(); return s ? s.role : null; }
+function need(...roles) {
+  if (roles.includes(role())) return true;
+  audit("ACCESS_DENIED", "Action requires " + roles.join("/"));
+  flash("You do not have permission for this action.", "bad");
+  return false;
+}
+function flash(msg, cls) {
+  const old = main.querySelector(".flash"); if (old) old.remove();
+  main.prepend(h("div", { class: "note flash " + (cls || ""), role: "status" }, msg));
+}
+function allowedViews() { return Object.keys(VIEWS).filter(k => VIEWS[k][1].includes(role())); }
+
+const IDLE_MS = 300000;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const grab = (v, w, hh) => { const c = document.createElement("canvas"); c.width = w; c.height = hh; c.getContext("2d", { willReadFrequently: true }).drawImage(v, 0, 0, w, hh); return c; };
+const pixels = v => grab(v, 32, 32).getContext("2d").getImageData(0, 0, 32, 32).data;
+function diff(a, b) { let s = 0; for (let i = 0; i < a.length; i += 4) s += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); return s / (a.length / 4) / 3; }
+const MOVES = ["Turn your head slowly to the left", "Turn your head slowly to the right", "Look up, then look down", "Move closer to the camera, then back"];
+/* Camera-only capture: no gallery upload. The motion check below is a client-side screen against still photos.
+   The server must run its own liveness and face-match checks on the frames and the nonce. */
+function captureMedia(kind) {
+  const live = kind === "selfie";
+  return new Promise(resolve => {
+    const d = $("cam"); let stream = null, done = false;
+    const video = h("video", { class: "cam", autoplay: "", playsinline: "" }); video.muted = true;
+    const msg = h("p", { class: "lbl", role: "status" }, live ? "Allow camera access, then follow the on-screen prompts." : "Allow camera access, then frame the front of your National ID.");
+    const err = h("div", { class: "err", role: "alert" });
+    const go = h("button", { class: "btn", type: "button", disabled: "" }, live ? "Start liveness check" : "Capture photo");
+    const stop = h("button", { class: "btn sec", type: "button" }, "Cancel");
+    const finish = r => { if (done) return; done = true; if (stream) stream.getTracks().forEach(t => t.stop()); video.srcObject = null; if (d.open) d.close(); resolve(r); };
+    stop.addEventListener("click", () => finish(null));
+    d.addEventListener("close", () => finish(null), { once: true });
+    d.replaceChildren(h("h1", { class: "h-sm" }, live ? "Selfie with liveness check" : "Capture National ID"), video, msg, err, h("div", { class: "row" }, go, stop));
+    d.showModal();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { err.textContent = "This browser cannot use the camera here. Open the page over HTTPS. Gallery uploads are not accepted."; return; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: live ? "user" : "environment" }, audio: false })
+      .then(s => { if (done) { s.getTracks().forEach(t => t.stop()); return; } stream = s; video.srcObject = s; go.disabled = false; })
+      .catch(() => { err.textContent = "The camera is blocked or unavailable. Allow camera access and try again. Gallery uploads are not accepted."; });
+    go.addEventListener("click", async () => {
+      err.textContent = ""; go.disabled = true;
+      const nonce = crypto.randomUUID(), full = () => grab(video, video.videoWidth || 640, video.videoHeight || 480).toDataURL("image/jpeg", 0.85);
+      if (!live) return finish({ dataUrl: full(), nonce });
+      const picks = MOVES.slice().sort(() => crypto.getRandomValues(new Uint8Array(1))[0] - 128).slice(0, 2);
+      const base = pixels(video); let motion = 0;
+      for (const p of picks) { msg.textContent = p; for (let i = 0; i < 10; i++) { await wait(250); motion = Math.max(motion, diff(base, pixels(video))); } }
+      msg.textContent = "Look straight at the camera and hold still."; await wait(1200);
+      const dataUrl = full();
+      if (motion < 8) { err.textContent = "No natural movement was detected. A printed photo or a screen cannot pass. Try again in good light."; msg.textContent = "Follow the on-screen prompts."; go.disabled = false; return; }
+      finish({ dataUrl, nonce, challenges: picks, motion: Math.round(motion) });
+    });
+  });
+}
+function capField(cap, key, id, label, kind) {
+  const btn = h("button", { class: "btn sec", type: "button", id }, "Capture with camera");
+  btn.addEventListener("click", async () => { const r = await captureMedia(kind); if (r) { cap[key] = r; btn.textContent = "Captured. Retake"; setErr(id, ""); } });
+  return [h("label", { for: id }, label), btn, h("div", { class: "err", id: id + "-err", role: "alert" })];
+}
+const throttle = { n: 0, until: 0 };
+const lockMsg = () => Date.now() < throttle.until ? "Too many failed attempts. Try again in " + Math.ceil((throttle.until - Date.now()) / 60000) + " minute(s)." : "";
+function failed() { if (++throttle.n >= 5) { throttle.until = Date.now() + 900000; throttle.n = 0; } }
+let idleT = null;
+function armIdle() {
+  clearTimeout(idleT);
+  if (!session.get()) return;
+  idleT = setTimeout(() => { audit("SESSION_TIMEOUT", "Idle timeout"); view = null; session.clear(); signOut(); loginView("You were signed out after inactivity."); }, IDLE_MS);
+}
+["click", "keydown", "touchstart", "pointerdown"].forEach(ev => document.addEventListener(ev, armIdle, { passive: true }));
+function renderShell() {
+  armIdle();
+  const s = session.get();
+  $("userbar").hidden = $("tabs").hidden = !s;
+  $("userbar").replaceChildren(); $("tabs").replaceChildren();
+  if (!s) return;
+  $("userbar").append(h("span", null, "Logged in as: ", h("strong", null, s.name)), h("span", null, "Role: ", h("strong", null, ROLES[s.role])), h("span", { class: "sp" }),
+    h("button", { type: "button", onclick: changePasswordDialog }, "Change password"), h("button", { type: "button", onclick: logout }, "Switch Role"), h("button", { type: "button", onclick: logout }, "Logout"));
+  allowedViews().forEach(k => $("tabs").append(h("button", { type: "button", "aria-current": k === view ? "page" : null, onclick: () => reload(k) }, VIEWS[k][0])));
+}
+function logout() { signOut(); session.clear(); view = null; loginView(); }
+function go(v) {
+  if (!session.get()) return loginView();
+  if (!VIEWS[v] || !VIEWS[v][1].includes(role())) {
+    audit("ACCESS_DENIED", "View " + v);
+    view = allowedViews()[0];
+    renderShell(); main.replaceChildren(h("h1", null, "Access Denied"), h("div", { class: "note bad" }, "Your role cannot open this section."));
+    return;
+  }
+  view = v; renderShell(); main.replaceChildren(); R[v](); window.scrollTo(0, 0);
+}
+
+function loginView(msg) {
+  renderShell();
+  const f = h("form", { class: "panel login", novalidate: "" },
+    h("h1", null, "Staff login"),
+    msg ? h("div", { class: "note", role: "status" }, msg) : null,
+    ...field("role", "Login As:", {}, "select"),
+    ...field("email", "Email", { type: "email", autocomplete: "username" }),
+    ...field("password", "Password", { type: "password", autocomplete: "current-password" }),
+    h("button", { class: "btn", type: "submit" }, "Log in"),
+    h("p", null, h("button", { class: "link", type: "button", onclick: recoveryView }, "Forgot password?"), " · ", h("button", { class: "link", type: "button", onclick: requestAccessView }, "Request staff access")),
+    CFG.REQUIRE_MFA === false ? null : h("p", { class: "lbl" }, "After your password you will confirm with your authenticator app."));
+  main.replaceChildren(f);
+  Object.entries(ROLES).forEach(([k, t]) => $("role").append(h("option", { value: k }, t)));
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    const em = $("email").value.trim(), pw = $("password").value;
+    const ok = [setErr("email", /^\S+@\S+\.\S+$/.test(em) ? "" : "Enter a valid email address."), setErr("password", pw ? "" : "Enter your password.")].every(Boolean);
+    if (!ok) return;
+    const lm = lockMsg(); if (lm) return setErr("password", lm);
+    try { const r = await api.login(em, pw, $("role").value); throttle.n = 0; if (r.session) { session.set(r.session); await sync(); go(allowedViews()[0]); } else otpView(r); } catch (er) { failed(); setErr("password", er.message); }
+  });
+}
+
+function otpView(info) {
+  const enr = info && info.enroll;
+  const f = h("form", { class: "panel login", novalidate: "" }, h("h1", null, "Two-factor verification"),
+    enr ? h("div", { class: "note" }, "First sign-in: scan this QR code with an authenticator app (Google Authenticator, Microsoft Authenticator or Authy), then type the 6-digit code it shows. You only do this once.") : h("div", { class: "note" }, "Enter the 6-digit code from your authenticator app."),
+    enr ? h("img", { class: "thumb", alt: "Authenticator QR code", src: qrSrc(enr.qr_code) }) : null,
+    enr && enr.uri ? h("p", null, h("a", { href: enr.uri }, "On this phone? Tap here to open your authenticator app")) : null,
+    enr ? h("p", { class: "lbl money" }, "Manual key: " + enr.secret) : null,
+    ...field("otp", "Verification code", { inputmode: "numeric", maxlength: "6", autocomplete: "one-time-code" }),
+    h("div", { class: "row" }, h("button", { class: "btn", type: "submit" }, "Verify and continue"), h("button", { class: "btn sec", type: "button", onclick: () => { signOut(); loginView(); } }, "Back")));
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    const c = $("otp").value.trim();
+    if (!setErr("otp", /^\d{6}$/.test(c) ? "" : "Enter the 6-digit code.")) return;
+    try { session.set(await api.verifyOtp(c)); await sync(); go(allowedViews()[0]); } catch (er) { if (!session.get()) failed(); setErr("otp", er.message); }
+  });
+  main.replaceChildren(f); $("otp").focus();
+}
+
+function askDialog(title, fields, label, onSubmit) {
+  const d = $("dlg");
+  const f = h("form", { novalidate: "" }, h("h1", { class: "h-sm" }, title),
+    fields.map(x => field(x.id, x.label, x.attrs)),
+    h("div", { class: "row" }, h("button", { class: "btn", type: "submit" }, label), h("button", { class: "btn sec", type: "button", onclick: () => d.close() }, "Cancel")));
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    const vals = {}; fields.forEach(x => { vals[x.id] = $(x.id).value.trim(); });
+    const errs = await onSubmit(vals);
+    fields.forEach(x => setErr(x.id, errs && errs[x.id]));
+    if (!errs) d.close();
+  });
+  d.replaceChildren(f); if (!d.open) d.showModal();
+}
+
+function kycStatus(b) { const k = b.kyc; if (k.rejected) return "REJECTED"; if (k.flags.length && !k.cleared) return "FLAGGED"; return k.checks.guarantor === "verified" ? "VERIFIED" : "PENDING"; }
+const kycBadge = b => badge(kycStatus(b));
+function faceHash(dataUrl) {
+  return new Promise(res => {
+    const im = new Image();
+    im.onload = () => {
+      const d = grab(im, 9, 8).getContext("2d").getImageData(0, 0, 9, 8).data, g = i => d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11; let bits = "";
+      for (let r = 0; r < 8; r++) for (let q = 0; q < 8; q++) bits += g(r * 9 + q) > g(r * 9 + q + 1) ? "1" : "0";
+      res(bits);
+    };
+    im.onerror = () => res("");
+    im.src = dataUrl;
+  });
+}
+async function verifyGuarantor(b) {
+  try { await fn("guarantor-sms", { borrower_id: b.id }); } catch (er) { return manualGuarantor(b, er.message); }
+  askDialog("Verify guarantor " + b.guarantor.name, [{ id: "gv", label: "A code was sent by SMS to " + b.guarantor.phone + ". Ask the guarantor to read it to you.", attrs: { inputmode: "numeric", maxlength: "6", autocomplete: "off" } }], "Confirm guarantor", async vals => {
+    try { await rpc("guarantor_confirm", { p_borrower: b.id, p_code: vals.gv }); } catch (er) { return { gv: er.message }; }
+    await after("borrowers", "Guarantor verified for " + b.name + ".");
+    return null;
+  });
+}
+function canSeeDocs(b) { return role() === "APPROVER" || (role() === "LOAN_OFFICER" && b.officerId === session.get().userId); }
+async function viewDocs(b) {
+  if (!canSeeDocs(b)) return notice("Access Denied", "Only an approver or the registering loan officer can view KYC images.");
+  let r; try { r = await fn("kyc-sign", { borrower_id: b.id }); } catch (er) { return notice("Cannot open documents", er.message); }
+  const d = $("dlg");
+  d.replaceChildren(h("h1", { class: "h-sm" }, "KYC documents: " + b.name), h("p", { class: "lbl" }, "National ID"), h("img", { class: "thumb", alt: "National ID photo", src: r.id_url }),
+    h("p", { class: "lbl" }, "Selfie"), h("img", { class: "thumb", alt: "Selfie", src: r.selfie_url }),
+    h("div", { class: "note" }, "Viewed by " + session.get().name + " at " + fmtTime(Date.now()) + ". This access is logged. Links expire in 60 seconds."),
+    h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: () => d.close() }, "Close")));
+  d.addEventListener("close", () => d.replaceChildren(), { once: true });
+  if (!d.open) d.showModal();
+}
+function kycReview(b) {
+  const d = $("dlg"), k = b.kyc, st = kycStatus(b);
+  const rows = [["ID document captured", k.checks.idDocument ? "Pass" : "Fail"], ["Liveness check", k.checks.liveness ? "Pass (motion score " + (k.liveness ? k.liveness.motion : "n/a") + ")" : "Fail"],
+    ["Duplicate check", k.checks.duplicate === "clear" ? "Clear" : "Flagged"], ["M-Pesa name match", k.checks.mpesaName === "match" ? "Match" : "Mismatch"], ["Guarantor confirmed", k.checks.guarantor === "verified" ? "Verified" : "Pending"]];
+  d.replaceChildren(h("h1", { class: "h-sm" }, "KYC: " + b.name), h("p", null, kycBadge(b)), tbl(["Check", "Result"], rows),
+    k.flags.length ? h("div", { class: "note warn" }, "Flags: " + k.flags.join("; ") + (k.cleared ? " (cleared)" : "")) : null,
+    h("div", { class: "row" }, h("button", { class: "btn sec", type: "button", onclick: () => viewDocs(b) }, "View documents"),
+      st === "FLAGGED" ? h("button", { class: "btn", type: "button", onclick: () => resolveKyc(b, true) }, "Clear flags") : null,
+      st !== "REJECTED" ? h("button", { class: "btn dng", type: "button", onclick: () => resolveKyc(b, false) }, "Reject KYC") : null,
+      h("button", { class: "btn sec", type: "button", onclick: () => d.close() }, "Close")));
+  if (!d.open) d.showModal();
+}
+function resolveKyc(b, clear) {
+  if (!need("APPROVER")) return;
+  askDialog((clear ? "Clear KYC flags for " : "Reject KYC for ") + b.name, [{ id: "kr", label: "Reason", attrs: { maxlength: "200" } }], clear ? "Clear flags" : "Reject KYC", async vals => {
+    try { await rpc("resolve_kyc", { p_borrower: b.id, p_clear: clear, p_reason: vals.kr }); } catch (er) { return { kr: er.message }; }
+    await after("queue", "KYC updated for " + b.name + ".");
+    return null;
+  });
+}
+function kycCell(l) { const b = borrowers.find(x => x.id === l.borrowerId); return h("div", { class: "row m0" }, kycBadge(b), h("button", { class: "btn sec", type: "button", onclick: () => kycReview(b) }, "Review")); }
+
+const R = {};
+R.dash = function () {
+  const all = loans.map(refresh), dis = all.filter(l => l.disbursedAt);
+  const pay = all.reduce((s, l) => s + paidTotal(l), 0), out = dis.reduce((s, l) => s + balance(l), 0);
+  const od = all.filter(l => l.status === "OVERDUE");
+  const k = (t, v) => h("div", { class: "panel" }, h("div", { class: "lbl" }, t), h("div", { class: "big money" }, v));
+  main.append(h("h1", null, "Dashboard KPIs"), h("div", { class: "kpis" },
+    k("Total disbursed", kes(dis.reduce((s, l) => s + l.principalCents, 0))), k("Total collected", kes(pay)), k("Outstanding", kes(out)),
+    k("Active loans", String(all.filter(l => l.status === "ACTIVE").length)), k("Overdue loans", String(od.length)),
+    k("At-risk balance", kes(od.reduce((s, l) => s + balance(l), 0))), k("Awaiting approval", String(all.filter(l => l.status === "UNDER_REVIEW").length)), k("Awaiting disbursement", String(all.filter(l => l.status === "APPROVED").length))));
+};
+
+R.borrowers = function () {
+  const p = product(), me = session.get();
+  const cap = { id: null, selfie: null };
+  const f = h("form", { class: "panel", novalidate: "" }, h("h2", { class: "mt0" }, "Register borrower and create application"),
+    h("div", { class: "grid2" }, h("div", null, ...field("b-name", "Full name")), h("div", null, ...field("b-phone", "Phone number", { inputmode: "tel" }))),
+    h("div", { class: "grid2" }, h("div", null, ...field("b-id", "National ID number", { inputmode: "numeric" })), h("div", null, ...field("b-amt", "Loan amount (KES)", { inputmode: "decimal", "data-money": "" }))),
+    ...field("b-mpesa", "Name registered on M-Pesa (from Safaricom)", { autocomplete: "off" }),
+    h("div", { class: "grid2" }, h("div", null, ...capField(cap, "id", "cap-id", "National ID photo", "id")), h("div", null, ...capField(cap, "selfie", "cap-selfie", "Selfie with liveness check", "selfie"))),
+    h("h2", null, "Guarantor"),
+    h("div", { class: "grid2" }, h("div", null, ...field("g-name", "Guarantor full name")), h("div", null, ...field("g-phone", "Guarantor phone", { inputmode: "tel" }))),
+    ...field("g-id", "Guarantor National ID number", { inputmode: "numeric" }),
+    h("div", { class: "row" }, h("button", { class: "btn", type: "submit" }, "Save as draft application")));
+  f.addEventListener("submit", async e => {
+    e.preventDefault(); if (!need("LOAN_OFFICER")) return;
+    const c = toCents($("b-amt").value), ph = $("b-phone").value.replace(/\s/g, ""), gp = $("g-phone").value.replace(/\s/g, "");
+    const ok = [
+      setErr("b-name", $("b-name").value.trim().length >= 3 ? "" : "Enter the borrower's full name."),
+      setErr("b-phone", /^(07|01)\d{8}$/.test(ph) ? "" : "Enter a valid Kenyan phone number."),
+      setErr("b-id", /^\d{7,8}$/.test($("b-id").value.trim()) ? "" : "National ID must be 7 or 8 digits."),
+      setErr("b-amt", c !== null && c >= p.minCents && c <= p.maxCents ? "" : "Amount must be between " + kes(p.minCents) + " and " + kes(p.maxCents) + "."),
+      setErr("cap-id", cap.id ? "" : "Capture the National ID photo with the camera."),
+      setErr("cap-selfie", cap.selfie ? "" : "Complete the selfie liveness check."),
+      setErr("b-mpesa", $("b-mpesa").value.trim().length >= 3 ? "" : "Enter the name registered on M-Pesa."),
+      setErr("g-name", $("g-name").value.trim().length >= 3 ? "" : "A guarantor is required. Enter their full name."),
+      setErr("g-phone", /^(07|01)\d{8}$/.test(gp) ? "" : "Enter a valid guarantor phone number."),
+      setErr("g-id", /^\d{7,8}$/.test($("g-id").value.trim()) ? "" : "Guarantor National ID must be 7 or 8 digits.")
+    ].every(Boolean);
+    if (!ok) return;
+    if ($("g-id").value.trim() === $("b-id").value.trim() || gp === ph) return setErr("g-id", "The guarantor cannot be the borrower.");
+    const sb = f.querySelector("button[type=submit]"); sb.disabled = true;
+    try {
+      const idPath = await uploadImage(cap.id.dataUrl), selfiePath = await uploadImage(cap.selfie.dataUrl);
+      const r = await rpc("register_borrower", { p_name: $("b-name").value.trim(), p_phone: ph, p_nid: $("b-id").value.trim(), p_mpesa_name: $("b-mpesa").value.trim(), p_amount: c,
+        p_id_path: idPath, p_selfie_path: selfiePath, p_face: await faceHash(cap.selfie.dataUrl), p_nonce: cap.selfie.nonce, p_motion: cap.selfie.motion || 0,
+        p_gname: $("g-name").value.trim(), p_gphone: gp, p_gnid: $("g-id").value.trim(), p_idem: crypto.randomUUID() });
+      await after("borrowers", "Application " + r.ref + " saved as DRAFT. KYC status: " + r.kyc_status + ". Verify the guarantor, then appraise.");
+    } catch (er) { sb.disabled = false; setErr("b-id", er.message); }
+  });
+  const mine = loans.filter(l => borrowers.find(b => b.id === l.borrowerId && b.officerId === me.userId) || l.createdBy === me.userId || (!l.createdBy && l.status === "SUBMITTED"));
+  main.append(h("h1", null, "Borrower Registration"), f, h("h2", null, "My borrowers and applications"),
+    h("div", { class: "panel" }, mine.length ? tbl(["Loan", "Borrower", "Principal", "KYC", "Status", ""], mine.map(l => {
+      const b = borrowers.find(x => x.id === l.borrowerId);
+      return [l.id, b.name, kes(l.principalCents), kycBadge(b), badge(l.status), h("div", { class: "row m0" },
+        b.kyc.checks.guarantor !== "verified" ? h("button", { class: "btn sec", type: "button", onclick: () => verifyGuarantor(b) }, "Verify guarantor") : null,
+        canSeeDocs(b) ? h("button", { class: "btn sec", type: "button", onclick: () => viewDocs(b) }, "Documents") : null,
+        ["DRAFT", "SUBMITTED"].includes(l.status) ? h("button", { class: "btn sec", type: "button", onclick: () => appraise(l) }, "Appraise") : null)];
+    }), [2]) : h("p", null, "No applications yet.")));
+};
+function appraise(l) {
+  askDialog("Appraise " + l.id, [{ id: "ap-note", label: "Appraisal note", attrs: { maxlength: "200" } }], "Submit for review", async vals => {
+    try { await rpc("appraise_loan", { p_ref: l.id, p_note: vals["ap-note"] }); } catch (er) { return { "ap-note": er.message }; }
+    await after("borrowers", l.id + " is now under review.");
+    return null;
+  });
+}
+
+R.queue = function () {
+  const me = session.get(), q = loans.filter(l => l.status === "UNDER_REVIEW");
+  const rows = q.map(l => {
+    const own = l.createdBy === me.userId || l.appraisedBy === me.userId;
+    return [l.id, nameOf(l.borrowerId), kes(l.principalCents), kes(l.totalRepayCents), nameOf(l.createdBy), l.appraisal, kycCell(l),
+      h("div", { class: "row m0" },
+        h("button", { class: own ? "btn flagged" : "btn", type: "button", onclick: () => decide(l, true) }, "Approve"),
+        h("button", { class: own ? "btn dng flagged" : "btn dng", type: "button", onclick: () => decide(l, false) }, "Reject"),
+        own ? h("span", { class: "viol" }, "Maker-Checker Violation") : null)];
+  });
+  main.append(h("h1", null, "Underwriting Queue"), h("div", { class: "panel" }, q.length ? tbl(["Loan", "Borrower", "Principal", "Total to repay", "Created by", "Appraisal", "KYC", "Decision"], rows, [2, 3]) : h("p", null, "The queue is empty.")));
+};
+async function decide(l, approve) {
+  if (!need("APPROVER")) return;
+  const act = async reason => {
+    try { await rpc("decide_loan", { p_ref: l.id, p_approve: approve, p_reason: reason || null, p_idem: crypto.randomUUID() }); } catch (er) { return er; }
+    await after("queue", l.id + (approve ? " approved and sent to disbursement." : " rejected."));
+    return null;
+  };
+  if (approve) { const er = await act(); if (er) notice(er.code === "MAKER_CHECKER" ? "Maker-Checker Violation" : "Cannot approve", er.message); return; }
+  askDialog("Reject " + l.id, [{ id: "rj", label: "Reason for rejection", attrs: { maxlength: "200" } }], "Reject loan", async vals => { const er = await act(vals.rj); return er ? { rj: er.message } : null; });
+}
+
+R.disburse = function () {
+  const q = loans.filter(l => l.status === "APPROVED");
+  main.append(h("h1", null, "Disbursement Queue"), h("div", { class: "panel" }, q.length ? tbl(["Loan", "Borrower", "Phone", "Amount to send", "Approved by", ""],
+    q.map(l => [l.id, nameOf(l.borrowerId), (borrowers.find(b => b.id === l.borrowerId) || {}).phone, kes(l.principalCents), nameOf(l.approvedBy),
+      h("button", { class: "btn", type: "button", onclick: () => disburseDialog(l) }, "Disburse via M-Pesa")]), [3]) : h("p", null, "No approved loans are waiting.")));
+};
+function disburseDialog(l) {
+  askDialog("Disburse " + l.id + " (" + kes(l.principalCents) + ")", [{ id: "d-code", label: "M-Pesa code (Till or Paybill)", attrs: { maxlength: "10", autocomplete: "off", class: "upper" } }], "Confirm disbursement", async vals => {
+    if (!need("ACCOUNTANT")) return {};
+    const code = vals["d-code"].toUpperCase();
+    if (!MPESA.test(code)) return { "d-code": "M-Pesa code must be 10 letters and digits." };
+    try { await rpc("disburse_loan", { p_ref: l.id, p_mpesa: code, p_idem: crypto.randomUUID() }); } catch (er) { return { "d-code": er.message }; }
+    await sync(); const nl = loans.find(x => x.id === l.id) || l; go("disburse"); flash(l.id + " disbursed. Due " + fmtDate(nl.dueAt) + ".");
+    return null;
+  });
+}
+
+R.repay = function () {
+  const open = loans.map(refresh).filter(l => ["ACTIVE", "OVERDUE"].includes(l.status));
+  const info = h("p", { class: "lbl", id: "r-info" });
+  const f = h("form", { class: "panel", novalidate: "" }, ...field("r-loan", "Loan", {}, "select"), info,
+    ...field("r-amt", "Amount received (KES)", { inputmode: "decimal", "data-money": "" }), ...field("r-code", "M-Pesa code", { maxlength: "10", autocomplete: "off", class: "upper" }),
+    h("button", { class: "btn", type: "submit" }, "Confirm repayment"));
+  const result = h("div", { id: "r-result" });
+  main.append(h("h1", null, "Repayment Confirmation"), open.length ? f : h("div", { class: "note" }, "No active loans to collect on."), result);
+  if (!open.length) return;
+  open.forEach(l => $("r-loan").append(h("option", { value: l.id }, l.id + " - " + nameOf(l.borrowerId))));
+  const upd = () => { const l = loans.find(x => x.id === $("r-loan").value); info.textContent = "Balance " + kes(balance(l)) + ", arrears " + arrearsDays(l) + " day(s)."; };
+  $("r-loan").addEventListener("change", upd); upd();
+  f.addEventListener("submit", async e => {
+    e.preventDefault(); if (!need("ACCOUNTANT")) return;
+    const l = loans.find(x => x.id === $("r-loan").value), c = toCents($("r-amt").value), code = $("r-code").value.trim().toUpperCase();
+    const ok = [setErr("r-amt", c !== null && c > 0 ? "" : "Enter an amount greater than zero."),
+      setErr("r-code", !MPESA.test(code) ? "M-Pesa code must be 10 letters and digits." : "")].every(Boolean);
+    if (!ok) return;
+    let res;
+    try { res = await rpc("confirm_repayment", { p_ref: l.id, p_amount: c, p_mpesa: code, p_idem: crypto.randomUUID() }); } catch (er) { return setErr("r-code", er.message); }
+    const a = { penaltyCents: res.penalty, feeCents: res.fee, interestCents: res.interest, principalCents: res.principal, overpaymentCreditCents: res.credit };
+    await sync();
+    go("repay");
+    go("repay");
+    $("r-result").append(h("div", { class: "panel" }, h("h2", { class: "mt0" }, "Allocation for " + code),
+      tbl(["Waterfall step", "Applied"], WATERFALL.map(k => [WLABEL[k], kes(a[k])]).concat([["Overpayment credit", kes(a.overpaymentCreditCents)]]), [1])));
+    flash("Repayment of " + kes(c) + " confirmed on " + l.id + ". Status: " + (loans.find(x => x.id === l.id) || l).status + ".");
+  });
+};
+
+R.collections = function () {
+  const start = new Date(); start.setHours(0, 0, 0, 0);
+  const rows = [];
+  loans.forEach(l => l.payments.forEach(p => { if (p.at >= start.getTime()) rows.push([fmtTime(p.at), l.id, nameOf(l.borrowerId), p.ref, nameOf(p.confirmedBy), p.amountCents]); }));
+  const total = rows.reduce((s, r) => s + r[5], 0);
+  rows.sort((a, b) => 0).forEach(r => { r[5] = kes(r[5]); });
+  main.append(h("h1", null, "Daily Collections"), h("div", { class: "kpis" }, h("div", { class: "panel" }, h("div", { class: "lbl" }, "Collected today"), h("div", { class: "big money" }, kes(total))),
+    h("div", { class: "panel" }, h("div", { class: "lbl" }, "Payments today"), h("div", { class: "big" }, String(rows.length)))),
+    h("div", { class: "panel" }, rows.length ? tbl(["Time", "Loan", "Borrower", "M-Pesa code", "Confirmed by", "Amount"], rows, [5]) : h("p", null, "No repayments confirmed today.")));
+};
+
+R.ledger = function () {
+  const ds = loans.map(refresh).filter(l => l.disbursedAt);
+  const box = h("div");
+  main.append(h("h1", null, "Ledger"), h("div", { class: "panel" }, ds.length ? field("l-sel", "Loan", {}, "select") : h("p", null, "No disbursed loans yet.")), box);
+  if (!ds.length) return;
+  ds.forEach(l => $("l-sel").append(h("option", { value: l.id }, l.id + " - " + nameOf(l.borrowerId))));
+  const draw = () => {
+    const l = loans.find(x => x.id === $("l-sel").value); let run = l.totalRepayCents;
+    const rows = [[fmtDate(l.disbursedAt), "Disbursed " + l.disbursementRef, kes(l.principalCents), "-", kes(run)]];
+    l.payments.forEach(p => { run -= p.amountCents; rows.push([fmtDate(p.at), "Paid " + p.ref, "-", kes(p.amountCents), kes(Math.max(run, 0))]); });
+    rows.push([h("strong", null, "Totals"), "", kes(l.principalCents), kes(paidTotal(l)), kes(balance(l))]);
+    box.replaceChildren(h("div", { class: "panel" }, h("p", null, badge(l.status), " Arrears days: " + arrearsDays(l) + ", installment " + l.installmentNumber), tbl(["Date", "Entry", "Disbursed", "Paid", "Balance"], rows, [2, 3, 4])),
+      h("div", { class: "panel" }, tbl(["Component", "Due", "Paid", "Outstanding"], WATERFALL.map(k => [WLABEL[k], kes(l[k]), kes(l.paid[k]), kes(l[k] - l.paid[k])]), [1, 2, 3]),
+        l.overpaymentCreditCents ? h("p", null, "Overpayment credit: " + kes(l.overpaymentCreditCents)) : null));
+  };
+  $("l-sel").addEventListener("change", draw); draw();
+};
+
+R.loans = function () {
+  main.append(h("h1", null, "All Loans"), h("div", { class: "panel" }, tbl(["Loan", "Borrower", "Principal", "Interest", "Total", "Balance", "Status", "Created by"],
+    loans.map(refresh).map(l => [l.id, nameOf(l.borrowerId), kes(l.principalCents), kes(l.interestCents), kes(l.totalRepayCents), l.disbursedAt ? kes(balance(l)) : "-", badge(l.status), nameOf(l.createdBy)]), [2, 3, 4, 5])));
+};
+
+R.users = function () {
+  const f = h("form", { class: "panel", novalidate: "" }, h("h2", { class: "mt0" }, "Add staff user"),
+    h("div", { class: "grid2" }, h("div", null, ...field("u-name", "Full name")), h("div", null, ...field("u-email", "Email", { type: "email" }))),
+    ...field("u-pw", "Temporary password (6+ characters)", { type: "password", autocomplete: "new-password" }),
+    ...field("u-role", "Roles (select one or more)", { multiple: "", size: "4" }, "select"), h("button", { class: "btn", type: "submit" }, "Create user"));
+  const sod = h("div", { class: "panel" }, h("h2", { class: "mt0" }, "Segregation of duties (maker-checker)"),
+    h("p", null, "Currently ", h("strong", null, sodOn ? "ON" : "OFF"), ". When ON, nobody can approve or disburse a loan they created, appraised or approved, even if their account holds several roles. OFF lets one person with all roles do every step. Every change is audited."),
+    h("button", { class: sodOn ? "btn dng" : "btn", type: "button", onclick: async () => {
+      if (!need("ADMIN")) return;
+      try { await rpc("set_enforce_sod", { p_on: !sodOn }); } catch (er) { return flash(er.message, "bad"); }
+      await after("users", "Segregation of duties turned " + (sodOn ? "ON" : "OFF") + ".");
+    } }, sodOn ? "Turn OFF" : "Turn ON"));
+  const pend = staffAdmin.filter(u => u.pending);
+  const pendPanel = pend.length ? h("div", { class: "panel" }, h("h2", { class: "mt0" }, "Waiting for approval"), ...pend.map(u => h("div", { class: "note" },
+    h("strong", null, u.name), " " + u.email,
+    h("div", null, ...Object.entries(ROLES).map(([k, t]) => h("label", { class: "row m0" }, h("input", { type: "checkbox", value: k }), " " + t))),
+    h("div", { class: "row" },
+      h("button", { class: "btn", type: "button", onclick: async e => {
+        const roles = [...e.currentTarget.closest(".note").querySelectorAll("input:checked")].map(i => i.value);
+        if (!roles.length) return flash("Choose at least one role first.", "bad");
+        try { await rpc("approve_staff", { p_user: u.id, p_roles: roles }); } catch (er) { return flash(er.message, "bad"); }
+        await after("users", u.name + " approved.");
+      } }, "Approve"),
+      h("button", { class: "btn sec", type: "button", onclick: async () => {
+        try { await rpc("reject_staff", { p_user: u.id }); } catch (er) { return flash(er.message, "bad"); }
+        await after("users", "Request rejected.");
+      } }, "Reject"))))) : null;
+  main.append(h("h1", null, "Users"), ...(pendPanel ? [pendPanel] : []), h("div", { class: "panel" }, tbl(["Name", "Email", "Roles", "Status", ""], staffAdmin.filter(u => !u.pending).map(u => [u.name, u.email, u.roles.map(r => ROLES[r]).join(", "), u.active ? "Active" : "Disabled",
+    u.id === session.get().userId ? "" : h("button", { class: "btn sec", type: "button", onclick: async () => {
+      if (!need("ADMIN")) return;
+      try { await rpc("set_staff_active", { p_user: u.id, p_active: !u.active }); } catch (er) { return flash(er.message, "bad"); }
+      await after("users");
+    } }, u.active ? "Disable" : "Enable")]))), f, sod);
+  Object.entries(ROLES).forEach(([k, t]) => $("u-role").append(h("option", { value: k }, t)));
+  f.addEventListener("submit", async e => {
+    e.preventDefault(); if (!need("ADMIN")) return;
+    const n = $("u-name").value.trim(), em = $("u-email").value.trim().toLowerCase(), pw = $("u-pw").value, roles = [...$("u-role").selectedOptions].map(o => o.value);
+    const ok = [setErr("u-pw", pw.length >= 6 ? "" : "Use at least 6 characters."), setErr("u-name", n.length >= 3 ? "" : "Enter the full name."),
+      setErr("u-email", /^\S+@\S+\.\S+$/.test(em) ? "" : "Enter a valid email address."), setErr("u-role", roles.length ? "" : "Select at least one role.")].every(Boolean);
+    if (!ok) return;
+    try { await fn("admin-create-staff", { email: em, full_name: n, password: pw, roles }); } catch (er) { return setErr("u-email", er.message); }
+    await after("users", "User " + n + " created. They sign in with this email and temporary password, then enrol an authenticator app.");
+  });
+};
+
+R.products = function () {
+  let editing = null;
+  const f = h("form", { class: "panel", novalidate: "" }, h("h2", { class: "mt0", id: "p-title" }, "Create product"),
+    ...field("p-name", "Product name"),
+    h("div", { class: "grid2" }, h("div", null, ...field("p-min", "Minimum amount (KES)", { inputmode: "decimal", "data-money": "" })), h("div", null, ...field("p-max", "Maximum amount (KES)", { inputmode: "decimal", "data-money": "" }))),
+    h("div", { class: "grid2" }, h("div", null, ...field("p-rate", "Flat interest for 1 week (%)", { inputmode: "numeric" })), h("div", null, ...field("p-days", "Tenure (days)", { value: "7", readonly: "" }))),
+    h("div", { class: "grid2" }, h("div", null, ...field("p-pen", "Penalty (KES)", { inputmode: "decimal", "data-money": "", value: "0" })), h("div", null, ...field("p-fee", "Fee (KES)", { inputmode: "decimal", "data-money": "", value: "0" }))),
+    h("div", { class: "row" }, h("button", { class: "btn", type: "submit" }, "Save product")));
+  const list = h("div", { class: "panel" });
+  const drawList = () => list.replaceChildren(tbl(["Product", "Range", "Interest", "Tenure", "Penalty", "Fee", ""], products.map(p => [p.name, kes(p.minCents) + " - " + kes(p.maxCents), p.ratePct + "% flat", p.tenureDays + " days", kes(p.penaltyCents), kes(p.feeCents),
+    h("div", { class: "row m0" }, h("button", { class: "btn sec", type: "button", onclick: () => edit(p) }, "Edit"), p.active ? badge("ACTIVE") : h("button", { class: "btn", type: "button", onclick: async () => {
+      try { await rpc("save_product", { p_id: p.id, p_name: p.name, p_min: p.minCents, p_max: p.maxCents, p_rate: p.ratePct, p_penalty: p.penaltyCents, p_fee: p.feeCents, p_activate: true }); } catch (er) { return flash(er.message, "bad"); }
+      await after("products", p.name + " is now the active product.");
+    } }, "Make active"))]), []));
+  const edit = p => { editing = p; $("p-title").textContent = "Edit " + p.name; $("p-name").value = p.name; $("p-min").value = numFmt(p.minCents); $("p-max").value = numFmt(p.maxCents); $("p-rate").value = p.ratePct; $("p-pen").value = numFmt(p.penaltyCents); $("p-fee").value = numFmt(p.feeCents); };
+  main.append(h("h1", null, "Product Builder"), list, f); drawList();
+  $("p-min").value = "10,000"; $("p-max").value = "100,000"; $("p-rate").value = 20;
+  f.addEventListener("submit", async e => {
+    e.preventDefault(); if (!need("ADMIN")) return;
+    const mn = toCents($("p-min").value), mx = toCents($("p-max").value), rate = $("p-rate").value.trim(), pen = toCents($("p-pen").value), fee = toCents($("p-fee").value);
+    const ok = [setErr("p-name", $("p-name").value.trim() ? "" : "Enter a product name."),
+      setErr("p-min", mn !== null && mn >= 1000000 && mn <= 10000000 ? "" : "Minimum must be between 10,000 and 100,000."),
+      setErr("p-max", mx !== null && mx >= 1000000 && mx <= 10000000 && mx >= (mn || 0) ? "" : "Maximum must be between 10,000 and 100,000 and not below the minimum."),
+      setErr("p-rate", /^\d+$/.test(rate) && Number(rate) <= 20 ? "" : "Interest must be a whole number from 0 to 20."),
+      setErr("p-pen", pen !== null ? "" : "Enter a valid penalty amount."), setErr("p-fee", fee !== null ? "" : "Enter a valid fee amount.")].every(Boolean);
+    if (!ok) return;
+    try { await rpc("save_product", { p_id: editing ? editing.id : null, p_name: $("p-name").value.trim(), p_min: mn, p_max: mx, p_rate: Number(rate), p_penalty: pen, p_fee: fee, p_activate: false }); } catch (er) { return setErr("p-name", er.message); }
+    await after("products", "Product saved.");
+  });
+};
+
+R.audit = function () {
+  main.append(h("h1", null, "Audit Logs"), h("div", { class: "row" }, h("button", { class: "btn sec", type: "button", onclick: async () => {
+    try { const r = await http("/rest/v1/rpc/verify_audit_chain", { method: "POST", body: {} }); flash(r.ok ? "Audit chain intact: " + r.entries + " entries verified." : "AUDIT CHAIN BROKEN at entry " + r.broken_at + ".", r.ok ? "" : "bad"); } catch (er) { flash(er.message, "bad"); }
+  } }, "Verify audit chain")), h("div", { class: "note" }, "Audit entries are append-only. They cannot be edited or deleted from this portal."),
+    h("div", { class: "panel" }, tbl(["#", "Time", "Actor", "Role", "Action", "Detail"], auditLog.slice().reverse().map(a => [a.id, fmtTime(a.at), nameOf(a.actor), a.role, a.action, a.detail]), [0])));
+};
+
+async function putPassword(token, p, code) {
+  let tk = token;
+  const auth = t => ({ Authorization: "Bearer " + t });
+  if (code) {   /* accounts with an authenticator must pass it before the password can change */
+    const u = await http("/auth/v1/user", { headers: auth(tk) });
+    const f = ((u && u.factors) || []).find(x => x.factor_type === "totp" && x.status === "verified");
+    if (!f) throw fail("No authenticator is set up for this account.");
+    try {
+      const ch = await http("/auth/v1/factors/" + f.id + "/challenge", { method: "POST", headers: auth(tk), body: {} });
+      tk = (await http("/auth/v1/factors/" + f.id + "/verify", { method: "POST", headers: auth(tk), body: { challenge_id: ch.id, code } })).access_token;
+    } catch (e) { throw fail("That code is incorrect or expired."); }
+  }
+  await http("/auth/v1/user", { method: "PUT", headers: auth(tk), body: { password: p } });
+}
+function manualGuarantor(b, why) {
+  askDialog("SMS code unavailable: verify " + b.guarantor.name + " manually", [{ id: "gm", label: "The code could not be sent (" + why + "). Describe how you verified the guarantor, for example: called them on " + b.guarantor.phone + " and they confirmed. An approver must review this before the loan can be approved.", attrs: { maxlength: "200" } }], "Record manual verification", async vals => {
+    try { await rpc("guarantor_manual_verify", { p_borrower: b.id, p_note: vals.gm }); } catch (er) { return { gm: er.message }; }
+    await after("borrowers", "Guarantor recorded as verified manually. An approver must review the KYC flag before approval.");
+    return null;
+  });
+}
+function requestAccessView() {
+  renderShell();
+  const f = h("form", { class: "panel login", novalidate: "" }, h("h1", null, "Request staff access"),
+    h("div", { class: "note" }, "Fill this in. An administrator reviews your request and gives you the roles you need. Nobody else sees your password."),
+    ...field("ra-name", "Full name", { autocomplete: "name", maxlength: "80" }), ...field("ra-email", "Email", { type: "email", autocomplete: "username" }),
+    ...field("ra-pw", "Password (6+ characters)", { type: "password", autocomplete: "new-password" }), ...field("ra-pw2", "Confirm password", { type: "password", autocomplete: "new-password" }),
+    h("div", { class: "row" }, h("button", { class: "btn", type: "submit" }, "Send request"), h("button", { class: "btn sec", type: "button", onclick: () => loginView() }, "Back")));
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    const n = $("ra-name").value.trim(), em = $("ra-email").value.trim().toLowerCase(), pw = $("ra-pw").value;
+    const ok = [setErr("ra-name", n.length >= 3 ? "" : "Enter your full name."), setErr("ra-email", /^\S+@\S+\.\S+$/.test(em) ? "" : "Enter a valid email address."),
+      setErr("ra-pw", pw.length >= 6 ? "" : "Use at least 6 characters."), setErr("ra-pw2", $("ra-pw2").value === pw ? "" : "Passwords do not match.")].every(Boolean);
+    if (!ok) return;
+    let res;
+    try { res = await http("/auth/v1/signup?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { method: "POST", anon: true, body: { email: em, password: pw, data: { full_name: n, intent: "staff" } } }); }
+    catch (er) { return setErr("ra-email", er.message); }
+    if (res && res.access_token) {   /* email confirmation is off, so the request can be filed straight away */
+      setTokens(res);
+      try { await rpc("request_staff_access", { p_full_name: n }); } catch (er) { await signOut(); return setErr("ra-email", er.message); }
+      await signOut();
+      return loginView("Request sent. An administrator must approve it before you can sign in.");
+    }
+    loginView("Almost done: open the confirmation email we sent, then sign in here. Your request reaches the administrator when you first sign in.");
+  });
+  main.replaceChildren(f); $("ra-name").focus();
+}
+function setPasswordView(token, type) {
+  history.replaceState(null, "", location.pathname);
+  let needCode = false;
+  const codeBox = h("div", { hidden: "" }, ...field("rc", "Authenticator code", { inputmode: "numeric", maxlength: "6", autocomplete: "one-time-code" }));
+  const f = h("form", { class: "panel login", novalidate: "" }, h("h1", null, type === "invite" ? "Welcome. Choose your password" : "Choose a new password"),
+    h("div", { class: "note" }, "Only you will know this password. Use at least 6 characters; longer is safer."),
+    ...field("np", "New password", { type: "password", autocomplete: "new-password" }), ...field("np2", "Confirm password", { type: "password", autocomplete: "new-password" }),
+    codeBox, h("button", { class: "btn", type: "submit" }, "Save password"));
+  f.addEventListener("submit", async e => {
+    e.preventDefault(); const p = $("np").value;
+    const ok = [setErr("np", p.length >= 6 ? "" : "Use at least 6 characters."), setErr("np2", $("np2").value === p ? "" : "Passwords do not match.")].every(Boolean);
+    if (!ok) return;
+    try { await putPassword(token, p, needCode ? $("rc").value.trim() : ""); }
+    catch (er) {
+      if (/aal2/i.test(er.message)) { needCode = true; codeBox.hidden = false; return setErr("rc", "Enter the 6-digit code from your authenticator app, then save again."); }
+      return setErr("np", er.message);
+    }
+    loginView("Password saved. Sign in with your new password.");
+  });
+  renderShell(); main.replaceChildren(f); $("np").focus();
+}
+function recoveryView() {
+  renderShell();
+  const f = h("form", { class: "panel login", novalidate: "" }, h("h1", null, "Reset your password"),
+    h("div", { class: "note" }, "Enter your email. If an account exists, we will send a reset link to it."),
+    ...field("rec", "Email", { type: "email", autocomplete: "username" }),
+    h("div", { class: "row" }, h("button", { class: "btn", type: "submit" }, "Send reset link"), h("button", { class: "btn sec", type: "button", onclick: () => loginView() }, "Back")));
+  f.addEventListener("submit", async e => {
+    e.preventDefault(); const em = $("rec").value.trim().toLowerCase();
+    if (!setErr("rec", /^\S+@\S+\.\S+$/.test(em) ? "" : "Enter a valid email address.")) return;
+    try { await http("/auth/v1/recover?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { method: "POST", anon: true, body: { email: em } }); }
+    catch (er) { /* never reveal whether an email has an account */ }
+    loginView("If that email has an account, a reset link is on its way. Open it on this device.");
+  });
+  main.replaceChildren(f); $("rec").focus();
+}
+function changePasswordDialog() {
+  const d = $("dlg"), s = session.get();
+  if (!s) return;
+  const f = h("form", { novalidate: "" }, h("h1", { class: "h-sm" }, "Change password"),
+    ...field("cp-old", "Current password", { type: "password", autocomplete: "current-password" }),
+    ...field("cp-new", "New password (6+ characters)", { type: "password", autocomplete: "new-password" }),
+    ...field("cp-new2", "Confirm new password", { type: "password", autocomplete: "new-password" }),
+    h("div", { class: "row" }, h("button", { class: "btn", type: "submit" }, "Change password"), h("button", { class: "btn sec", type: "button", onclick: () => d.close() }, "Cancel")));
+  f.addEventListener("submit", async e => {
+    e.preventDefault(); const o = $("cp-old").value, p = $("cp-new").value;
+    const ok = [setErr("cp-old", o ? "" : "Enter your current password."), setErr("cp-new", p.length >= 6 && p !== o ? "" : "Use at least 6 characters, different from the current one."),
+      setErr("cp-new2", $("cp-new2").value === p ? "" : "Passwords do not match.")].every(Boolean);
+    if (!ok) return;
+    try { await http("/auth/v1/token?grant_type=password", { method: "POST", anon: true, body: { email: s.email, password: o } }); }   /* proves they know the current password; this extra session is discarded */
+    catch (er) { return setErr("cp-old", "Current password is incorrect."); }
+    try { await http("/auth/v1/user", { method: "PUT", body: { password: p } }); } catch (er) { return setErr("cp-new", er.message); }
+    d.close(); notice("Password changed", "Use your new password the next time you sign in.");
+  });
+  d.replaceChildren(f); if (!d.open) d.showModal(); $("cp-old").focus();
+}
+(function boot() {
+  document.title = APP + " - " + document.title.split(" - ").pop();
+  const bn = document.getElementById("brand"); if (bn) bn.textContent = APP;
+  const pc = document.getElementById("pwchange"); if (pc) pc.addEventListener("click", changePasswordDialog);
+  const hp = new URLSearchParams(location.hash.slice(1)), t = hp.get("type");
+  if (hp.get("access_token") && (t === "invite" || t === "recovery")) return setPasswordView(hp.get("access_token"), t);
+  if (hp.get("access_token") && t === "signup") { history.replaceState(null, "", location.pathname); return loginView("Email confirmed. You can sign in now."); }
+  loginView();
+})();
+})();
+</script>
+</body>
+</html>
